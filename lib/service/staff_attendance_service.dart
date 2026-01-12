@@ -4,7 +4,7 @@ import '/Model/staff_attendance_model.dart';
 
 class StaffAttendanceService {
   static const String _baseUrl =
-      'https://realapp.cheenu.in/Api/StaffAttendenceIndividualRecord';
+      'https://neourbanhomes.in/Api/StaffAttendenceIndividualRecord';
 
   Future<List<StaffAttendance>> fetchAttendanceByPhone(String phone) async {
     final Uri url = Uri.parse('$_baseUrl?phone=$phone');

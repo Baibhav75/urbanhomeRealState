@@ -5,10 +5,10 @@ import '/Model/AttendanceRecord.dart';
 import '/Model/attendance_summary.dart';
 
 class AttendanceService {
-  static const String baseUrl = 'https://realapp.cheenu.in/api/attendencelist/get';
-  static const String approveUrl = 'https://realapp.cheenu.in/api/attendance/approve';
-  static const String rejectUrl = 'https://realapp.cheenu.in/api/attendance/reject';
-  static const String summaryUrl = 'https://realapp.cheenu.in/Api/AbsentStaffAttendenceRecord';
+  static const String baseUrl = 'https://neourbanhomes.in/api/attendencelist/get';
+  static const String approveUrl = 'https://neourbanhomes.in/api/attendance/approve';
+  static const String rejectUrl = 'https://neourbanhomes.in/api/attendance/reject';
+  static const String summaryUrl = 'https://neourbanhomes.in/Api/AbsentStaffAttendenceRecord';
 
   Future<AttendanceResponse> getAttendanceRecords() async {
     try {

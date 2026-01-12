@@ -7,7 +7,7 @@ import '/service/auth_manager.dart';
 
 /// Service for managing booking-related API operations
 class BookingService {
-  static const String _base = 'https://realapp.cheenu.in/Api';
+  static const String _base = 'https://neourbanhomes.in/Api';
   static const Duration _timeout = Duration(seconds: 30);
 
   /// Fetch bookings for a given phone number

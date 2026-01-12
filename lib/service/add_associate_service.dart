@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import '../Model/add_associate_model.dart';
 
 class AddAssociateService {
-  static const String _endpoint = 'https://realapp.cheenu.in/api/associate/add';
+  static const String _endpoint = 'https://neourbanhomes.in/api/associate/add';
 
   Future<AddAssociateResponse> submitAssociate(
       Map<String, dynamic> payload) async {

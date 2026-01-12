@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:http/http.dart' as http;
 import '/Model/add_history_screen.dart';
-import '/service/add_histroy_services.dart';
 import '/DirectLogin/add_detail_screen.dart';
+import '/service/add_histroy_services.dart';
 
 class DayBookHistoryScreen extends StatefulWidget {
   const DayBookHistoryScreen({super.key});
@@ -12,12 +14,38 @@ class DayBookHistoryScreen extends StatefulWidget {
 }
 
 class _DayBookHistoryScreenState extends State<DayBookHistoryScreen> {
-  late Future<List<DayBookHistory>> _historyFuture;
+  late Future<Map<String, dynamic>> _historyFutureWithTotals;
 
   @override
   void initState() {
     super.initState();
-    _historyFuture = DayBookHistoryService.fetchHistory();
+    _historyFutureWithTotals = _fetchHistoryWithTotals();
+  }
+
+  Future<Map<String, dynamic>> _fetchHistoryWithTotals() async {
+    try {
+      final response = await http.get(Uri.parse(DayBookHistoryService.url));
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> jsonData = json.decode(response.body);
+
+        final List<DayBookHistory> history = (jsonData['data'] as List<dynamic>)
+            .map((item) => DayBookHistory.fromJson(item))
+            .toList();
+
+        final double totalCredit = (jsonData['TotalCredit'] ?? 0).toDouble();
+        final double totalDebit = (jsonData['TotalDebit'] ?? 0).toDouble();
+
+        return {
+          'history': history,
+          'totalCredit': totalCredit,
+          'totalDebit': totalDebit,
+        };
+      } else {
+        throw Exception('Failed to load DayBook history');
+      }
+    } catch (e) {
+      throw Exception('Error fetching DayBook history: $e');
+    }
   }
 
   @override
@@ -28,7 +56,7 @@ class _DayBookHistoryScreenState extends State<DayBookHistoryScreen> {
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: const Color(0xFFFFD700), // Gold Color
+        backgroundColor: const Color(0xFFFFD700),
         centerTitle: true,
         iconTheme: const IconThemeData(color: Colors.black),
         title: const Text(
@@ -40,24 +68,21 @@ class _DayBookHistoryScreenState extends State<DayBookHistoryScreen> {
           ),
         ),
       ),
-
       body: Container(
         color: Colors.white,
         child: SafeArea(
-          child: FutureBuilder<List<DayBookHistory>>(
-            future: _historyFuture,
+          child: FutureBuilder<Map<String, dynamic>>(
+            future: _historyFutureWithTotals,
             builder: (context, snapshot) {
 
-              // --- Loading State ---
+              // Loading State
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(
-                  child: CircularProgressIndicator(
-                    color: Colors.black,
-                  ),
+                  child: CircularProgressIndicator(color: Colors.black),
                 );
               }
 
-              // --- Error State ---
+              // Error State
               if (snapshot.hasError) {
                 return Center(
                   child: Text(
@@ -67,8 +92,12 @@ class _DayBookHistoryScreenState extends State<DayBookHistoryScreen> {
                 );
               }
 
-              // --- Empty State ---
-              if (!snapshot.hasData || snapshot.data!.isEmpty) {
+              final history = snapshot.data!['history'] as List<DayBookHistory>;
+              final totalCredit = snapshot.data!['totalCredit'] as double;
+              final totalDebit = snapshot.data!['totalDebit'] as double;
+
+              // Empty State
+              if (history.isEmpty) {
                 return const Center(
                   child: Text(
                     'No history found',
@@ -76,8 +105,6 @@ class _DayBookHistoryScreenState extends State<DayBookHistoryScreen> {
                   ),
                 );
               }
-
-              final history = snapshot.data!;
 
               return Column(
                 children: [
@@ -92,8 +119,20 @@ class _DayBookHistoryScreenState extends State<DayBookHistoryScreen> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-
                   const SizedBox(height: 10),
+
+                  // TOTALS DISPLAY (Credit & Debit Side by Side)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildTotalCard("Total Credit", totalCredit, Colors.green),
+                        const SizedBox(width: 16),
+                        _buildTotalCard("Total Debit", totalDebit, Colors.red),
+                      ],
+                    ),
+                  ),
 
                   // LIST VIEW
                   Expanded(
@@ -114,26 +153,20 @@ class _DayBookHistoryScreenState extends State<DayBookHistoryScreen> {
                           elevation: 3,
                           child: ListTile(
                             leading: _buildThumbnail(entry),
-
                             title: Text(
                               entry.employeeName ?? 'Unknown Employee',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: const TextStyle(fontWeight: FontWeight.w600),
                             ),
-
                             subtitle: Text(
                               'Amount: ₹${entry.amount?.toStringAsFixed(2) ?? '-'}\n'
-                              'Purpose: ${entry.purpose ?? '-'}\n'
-                              'Payment Given By: ${entry.paymentGivenBy ?? '-'}\n'
-                              'Mode: ${entry.paymentMode ?? '-'}',
+                                  'Purpose: ${entry.purpose ?? '-'}\n'
+                                  'Payment Given By: ${entry.paymentGivenBy ?? '-'}\n'
+                                  'Mode: ${entry.paymentMode ?? '-'}',
                             ),
-
                             trailing: const Icon(
                               Icons.arrow_forward_ios,
                               color: Colors.purple,
                             ),
-
                             onTap: () {
                               Navigator.push(
                                 context,
@@ -155,6 +188,41 @@ class _DayBookHistoryScreenState extends State<DayBookHistoryScreen> {
       ),
     );
   }
+
+  Widget _buildTotalCard(String title, double value, Color color) {
+    return Container(
+      width: 140,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 12,
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '₹${value.toStringAsFixed(2)}',
+            style: TextStyle(
+              fontSize: 14,
+              color: color,
+              fontWeight: FontWeight.bold,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildThumbnail(DayBookHistory entry) {
     final imageUrl = entry.getScreenshotFullUrl();
 

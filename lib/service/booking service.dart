@@ -4,7 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import '/Model/booking.dart'; // ← apna model ka correct path lagao
 
 class PlotService {
-  static const String _baseUrl = "https://realapp.cheenu.in/api/booking";
+  static const String _baseUrl = "https://neourbanhomes.in/api/booking";
 
   /// ✅ Check internet connection
   static Future<bool> _hasInternet() async {

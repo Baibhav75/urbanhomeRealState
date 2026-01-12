@@ -34,11 +34,11 @@ class HomePage extends StatelessWidget {
               children: [
                 // ✅ Logo section (top) - Reduced size to prevent overflow
                 SizedBox(
-                  width: width * 0.7,
-                  height: height * 0.25,
+                  width: width * 0.8,
+                  height: height * 0.23,
                   child: Image.asset("assets/logo3.png", fit: BoxFit.contain),
                 ),
-                SizedBox(height: height * 0.05),
+                SizedBox(height: height * 0.21),
 
                 // ✅ Buttons group (bottom) - Reduced spacing
                 Column(

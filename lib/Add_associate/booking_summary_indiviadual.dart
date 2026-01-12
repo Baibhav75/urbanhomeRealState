@@ -104,7 +104,7 @@ class _BookingSummaryIndividualState extends State<BookingSummaryIndividual> {
     if (_processingPayments.contains(paymentId)) return;
     setState(() => _processingPayments.add(paymentId));
 
-    final url = Uri.parse("https://realapp.cheenu.in/api/$action/payment?paymentId=$paymentId");
+    final url = Uri.parse("https://neourbanhomes.in/api/$action/payment?paymentId=$paymentId");
     try {
       final response = await http.post(url);
       if (response.statusCode == 200) {

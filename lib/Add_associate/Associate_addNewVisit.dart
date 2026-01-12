@@ -24,6 +24,7 @@ class _ClientFormPageState extends State<Associate_addNewVisit> {
   final List<String> projectList = [
     "Green Valley Residency",
     " Defence Phase 2",
+    "Prime City",
   ];
 
   @override

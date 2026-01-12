@@ -39,6 +39,10 @@ class _AddDayBookScreenState extends State<AddDayBookScreen> {
   String? _selectedPurpose;
   String _selectedPaymentMode = 'Cash';
   final List<String> _paymentModes = ['Cash', 'UPI'];
+
+  String? _selectedIncomeType; // NEW FIELD
+  final List<String> _incomeTypes = ['Credit', 'Debit']; // NEW FIELD OPTIONS
+
   bool _loading = false;
 
   @override
@@ -114,6 +118,7 @@ class _AddDayBookScreenState extends State<AddDayBookScreen> {
       "Purpose": _selectedPurpose,
       "PaymentGivenBy": _paymentGivenByController.text.trim(),
       "PaymentMode": _selectedPaymentMode,
+      "IncomeType": _selectedIncomeType, // NEW FIELD
       "Spend_By": _mobileController.text.trim(),
       "Remarks": _remarkController.text.trim(),
       "Screenshot": base64Image ?? "",
@@ -122,7 +127,7 @@ class _AddDayBookScreenState extends State<AddDayBookScreen> {
     try {
       final dio = Dio();
       final response = await dio.post(
-        "https://realapp.cheenu.in/api/AddDayBook/add",
+        "https://neourbanhomes.in/api/AddDayBook/add",
         data: body,
         options: Options(
           headers: {'Content-Type': 'application/json'},
@@ -208,10 +213,7 @@ class _AddDayBookScreenState extends State<AddDayBookScreen> {
         centerTitle: true,
         elevation: 0,
         backgroundColor: Colors.transparent,
-
-        // 🔥 Back arrow color set to BLACK
         iconTheme: const IconThemeData(color: Colors.black),
-
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
@@ -288,6 +290,7 @@ class _AddDayBookScreenState extends State<AddDayBookScreen> {
                     readOnly: true,
                     onTap: _pickDateTime,
                   ),
+                  // Payment Mode Dropdown
                   Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: DropdownButtonFormField<String>(
@@ -317,6 +320,38 @@ class _AddDayBookScreenState extends State<AddDayBookScreen> {
                       },
                     ),
                   ),
+                  // Income Type Dropdown (NEW)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: DropdownButtonFormField<String>(
+                      value: _selectedIncomeType,
+                      borderRadius: BorderRadius.circular(14),
+                      decoration: InputDecoration(
+                        labelText: 'Income Type',
+                        prefixIcon: const Icon(Icons.swap_horiz),
+                        filled: true,
+                        fillColor: Colors.grey.shade100,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                      items: _incomeTypes
+                          .map(
+                            (type) => DropdownMenuItem(
+                          value: type,
+                          child: Text(type),
+                        ),
+                      )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value == null) return;
+                        setState(() => _selectedIncomeType = value);
+                      },
+                      validator: (value) => value == null ? 'Please select income type' : null,
+                    ),
+                  ),
+                  // Purpose Dropdown
                   Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: DropdownButtonFormField<String>(

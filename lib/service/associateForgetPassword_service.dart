@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import '/Model/associateForgetPassword_model.dart';
 
 class ChangePasswordService {
-  static const String baseUrl = 'https://realapp.cheenu.in/Api/AssociateChangePass';
+  static const String baseUrl = 'https://neourbanhomes.in/Api/AssociateChangePass';
 
   static Future<ChangePasswordResponse> changePassword({
     required String phone,

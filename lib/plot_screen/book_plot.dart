@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '/plot_screen/hh.dart';
 import '/plot_screen/new_screen.dart';
-import '/emoloyee_file/profile_screen.dart';
 import '/DirectLogin/DirectLoginPage.dart';
 import '/DirectLogin/client_visit.dart';
 import '/provider/user_provider.dart';
-import'/Add_associate/add_associate_screen.dart';
+import '/Add_associate/add_associate_screen.dart';
+import '/plot_screen/third_plot.dart';
 
 class BookPlotScreen extends StatefulWidget {
   const BookPlotScreen({Key? key}) : super(key: key);
@@ -16,7 +16,7 @@ class BookPlotScreen extends StatefulWidget {
 }
 
 class _BookPlotScreenState extends State<BookPlotScreen> {
-  int _currentIndex = 1; // BookPlotScreen
+  int _currentIndex = 1;
 
   @override
   Widget build(BuildContext context) {
@@ -41,69 +41,80 @@ class _BookPlotScreenState extends State<BookPlotScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Defence Enclave Phase 2 Button
-            SizedBox(
-              width: 200,
-              height: 60,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const PlotLayoutScreen(),
-                    ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+            _plotButton(
+              text: "Defence Enclave Phase 2",
+              color: Colors.blue,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const PlotLayoutScreen(),
                   ),
-                ),
-                child: const Text(
-                  'Defence Enclave Phase 2',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+                );
+              },
             ),
+
             const SizedBox(height: 20),
-            // Green Regency Phase 2 Button
-            SizedBox(
-              width: 200,
-              height: 60,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const PlotScreen(),
-                    ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+
+            _plotButton(
+              text: "Prime City Project",
+              color: Colors.green,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const PlotScreen(),
                   ),
-                ),
-                child: const Text(
-                  'Green Regency Phase 2',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+                );
+              },
+            ),
+
+            const SizedBox(height: 20),
+
+            _plotButton(
+              text: "Green Valley Project",
+              color: Colors.orange,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const PlotScreent (),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ],
         ),
       ),
       bottomNavigationBar: _buildBottomNavigationBar(userProvider),
+    );
+  }
+
+  Widget _plotButton({
+    required String text,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return SizedBox(
+      width: 220,
+      height: 60,
+      child: ElevatedButton(
+        onPressed: onTap,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: color,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
     );
   }
 
@@ -113,39 +124,33 @@ class _BookPlotScreenState extends State<BookPlotScreen> {
       currentIndex: _currentIndex,
       type: BottomNavigationBarType.fixed,
       selectedItemColor: Colors.black,
-      unselectedItemColor: Colors.grey.shade800,
+      unselectedItemColor: Colors.grey,
       showUnselectedLabels: true,
       onTap: (index) {
-        setState(() {
-          _currentIndex = index;
-        });
+        setState(() => _currentIndex = index);
 
         if (index == 0) {
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(
-              builder: (context) => const DirectloginPage(),
-            ),
+            MaterialPageRoute(builder: (_) => const DirectloginPage()),
           );
-        } else if (index == 1) {
-          // Already on BookPlotScreen
         } else if (index == 2) {
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (context) => const ClientVisitScreen()),
+            MaterialPageRoute(builder: (_) => const ClientVisitScreen()),
           );
         } else if (index == 3) {
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (context) => const AddAssociateScreen ()),
+            MaterialPageRoute(builder: (_) => const AddAssociateScreen()),
           );
         }
       },
       items: const [
-        BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: "Home"),
-        BottomNavigationBarItem(icon: Icon(Icons.bookmark_rounded), label: "Bookings"),
-        BottomNavigationBarItem(icon: Icon(Icons.visibility_rounded), label: "Client Visit"),
-        BottomNavigationBarItem(icon: Icon(Icons.person_rounded), label: "AddAssociateScreen "),
+        BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
+        BottomNavigationBarItem(icon: Icon(Icons.bookmark), label: "Bookings"),
+        BottomNavigationBarItem(icon: Icon(Icons.visibility), label: "Client Visit"),
+        BottomNavigationBarItem(icon: Icon(Icons.person), label: "Add Associate"),
       ],
     );
   }

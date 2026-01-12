@@ -4,7 +4,7 @@ import '/service/auth_manager.dart';
 
 /// Service for saving and managing device tokens in backend
 class DeviceTokenService {
-  static const String _baseUrl = 'https://realapp.cheenu.in/api';
+  static const String _baseUrl = 'https://neourbanhomes.in/api';
   
   /// Save device token to backend
   /// 

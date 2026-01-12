@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import '../Model/payment_history_model.dart';
 
 class PaymentHistoryService {
-  static const String baseUrl = 'https://realapp.cheenu.in';
+  static const String baseUrl = 'https://neourbanhomes.in';
   static const Duration _timeout = Duration(seconds: 30);
 
   /// Fetches payment history from the API.

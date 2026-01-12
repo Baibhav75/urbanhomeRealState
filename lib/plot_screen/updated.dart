@@ -329,7 +329,7 @@ class _BookingDialogState extends State<BookingDialog> {
       _lastErrorMessage = null;
     });
 
-    final url = Uri.parse('https://realapp.cheenu.in/api/booking/add');
+    final url = Uri.parse('https://neourbanhomes.in/api/booking/add');
     final body = plot.toJson();
     String? base64String;
 
@@ -1127,7 +1127,7 @@ class _PlotLayoutScreenState extends State<PlotLayoutScreen> {
 
   Future<void> _fetchPending() async {
     try {
-      final response = await http.get(Uri.parse('https://realapp.cheenu.in/Api/PendingBooking?Project_Name=$projectName'));
+      final response = await http.get(Uri.parse('https://neourbanhomes.in/Api/PendingBooking?Project_Name=$projectName'));
       if (response.statusCode == 200) {
         final jsonData = jsonDecode(response.body);
         final List<dynamic> data = jsonData['data1'] ?? [];
@@ -1151,7 +1151,7 @@ class _PlotLayoutScreenState extends State<PlotLayoutScreen> {
 
   Future<void> _fetchBooked() async {
     try {
-      final response = await http.get(Uri.parse('https://realapp.cheenu.in/Api/BookedPlot?Project_Name=$projectName'));
+      final response = await http.get(Uri.parse('https://neourbanhomes.in/Api/BookedPlot?Project_Name=$projectName'));
       if (response.statusCode == 200) {
         final jsonData = jsonDecode(response.body);
         final List<dynamic> data = jsonData['data1'] ?? [];
@@ -1175,7 +1175,7 @@ class _PlotLayoutScreenState extends State<PlotLayoutScreen> {
 
   Future<void> _fetchSellout() async {
     try {
-      final response = await http.get(Uri.parse('https://realapp.cheenu.in/Api/SelloutPlot?Project_Name=$projectName'));
+      final response = await http.get(Uri.parse('https://neourbanhomes.in/Api/SelloutPlot?Project_Name=$projectName'));
       if (response.statusCode == 200) {
         final jsonData = jsonDecode(response.body);
         final List<dynamic> data = jsonData['data1'] ?? [];

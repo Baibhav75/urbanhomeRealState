@@ -4,7 +4,7 @@ import '/Model/associate_profile_model.dart';
 
 class AssociateProfileService {
   Future<AssociateProfile?> fetchProfile(String phone) async {
-    final url = Uri.parse('https://realapp.cheenu.in/Api/AssociateProfile?Phone=$phone');
+    final url = Uri.parse('https://neourbanhomes.in/Api/AssociateProfile?Phone=$phone');
     
     print('🌐 Fetching profile from: $url');
 

@@ -268,7 +268,7 @@ class _BannerManagementScreenhrState extends State<BannerManagementScreenhr> {
                   )
                       : _selectedBannerForUpdate != null
                       ? Image.network(
-                    'https://realapp.cheenu.in${imageNumber == 1 ? _selectedBannerForUpdate!.image1 : imageNumber == 2 ? _selectedBannerForUpdate!.image2 : _selectedBannerForUpdate!.image3}',
+                    'https://neourbanhomes.in${imageNumber == 1 ? _selectedBannerForUpdate!.image1 : imageNumber == 2 ? _selectedBannerForUpdate!.image2 : _selectedBannerForUpdate!.image3}',
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) => const Center(
                       child: Icon(Icons.broken_image, size: 50),
@@ -359,7 +359,7 @@ class _BannerManagementScreenhrState extends State<BannerManagementScreenhr> {
   }
 
   Widget _buildPreviewImage(String title, String? path) {
-    final imageUrl = (path ?? '').isEmpty ? null : 'https://realapp.cheenu.in$path';
+    final imageUrl = (path ?? '').isEmpty ? null : 'https://neourbanhomes.in$path';
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(

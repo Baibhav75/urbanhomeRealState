@@ -11,7 +11,7 @@ class ChangePasswordService {
     required String confirmPassword,
   }) async {
     const String url =
-        "https://realapp.cheenu.in/Api/StaffChangePassword";
+        "https://neourbanhomes.in/Api/StaffChangePassword";
 
     try {
       final response = await http.post(

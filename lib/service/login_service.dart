@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '../Model/login_model.dart';
 
 class LoginService {
-  final String baseUrl = "https://realapp.cheenu.in";
+  final String baseUrl = "https://neourbanhomes.in";
 
   Future<LoginApi?> loginUser(String mobile, String password, String position) async {
     try {

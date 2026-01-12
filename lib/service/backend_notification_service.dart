@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 /// Service for sending notifications through backend API
 /// Backend will filter and send notifications only to HR/Director devices
 class BackendNotificationService {
-  static const String _baseUrl = 'https://realapp.cheenu.in/api';
+  static const String _baseUrl = 'https://neourbanhomes.in/api';
 
   /// Send notification to backend
   /// Backend will automatically filter and send to HR/Director devices only

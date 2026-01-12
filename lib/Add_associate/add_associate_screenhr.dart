@@ -7,8 +7,8 @@ import 'dart:convert';
 import 'dart:io';
 
 class AppConstants {
-  static const Color primaryColor = Color(0xFF3371F4);
-  static const Color secondaryColor = Color(0xFF3371F4);
+  static const Color primaryColor = Color(0xFF21ACEC);
+  static const Color secondaryColor = Color(0xFF21ACEC);
 
   static const Map<String, String> fieldLabels = {
     "FullName": "Full Name",
@@ -64,6 +64,7 @@ class _AddAssociateScreenState extends State<AddAssociateScreen> {
   final List<String> _projects = [
     "Defence Phase 2",
     "Green Residency Phase 2",
+    "Prime City"
   ];
   List<String> _selectedProjects = [];
 
@@ -200,10 +201,10 @@ class _AddAssociateScreenState extends State<AddAssociateScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Add New Associate", style: TextStyle(color: Colors.white,fontWeight: FontWeight.w700,)),
+        title: const Text("Add New Associate", style: TextStyle(color: Colors.black,fontWeight: FontWeight.w700,)),
         centerTitle: true,
-        backgroundColor: const Color(0xFF3371F4),
-        iconTheme: const IconThemeData(color: Colors.white),
+        backgroundColor: const Color(0xFF21ACEC),
+        iconTheme: const IconThemeData(color: Colors.black),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -235,7 +236,7 @@ class _AddAssociateScreenState extends State<AddAssociateScreen> {
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
                       ),
                     )
-                        : const Text("Submit", style: TextStyle(color: Colors.white)),
+                        : const Text("Submit", style: TextStyle(color: Colors.black)),
                   ),
                 ],
               ),
@@ -368,8 +369,8 @@ class _AddAssociateScreenState extends State<AddAssociateScreen> {
           minimumSize: const Size(double.infinity, 48),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
-        icon: const Icon(Icons.upload_file, color: Colors.white),
-        label: Text(label, style: const TextStyle(color: Colors.white)),
+        icon: const Icon(Icons.upload_file, color: Colors.black),
+        label: Text(label, style: const TextStyle(color: Colors.black)),
       ),
     );
   }
@@ -399,30 +400,33 @@ class _AddAssociateScreenState extends State<AddAssociateScreen> {
       "Profile_Pic": _base64["ProfilePic"],
     };
 
-    final commissionValues = _selectedProjects
-        .map((project) => _parseCommissionValue(_commissionControllers[project]?.text))
+    /// TOTAL COMMISSION
+    final commissions = _selectedProjects
+        .map((p) => _parseCommissionValue(_commissionControllers[p]?.text))
         .whereType<num>()
         .toList();
-    final totalCommission = commissionValues.fold<num>(0, (sum, value) => sum + value);
-    payload["CommissionReceived"] = totalCommission;
 
-    for (var i = 0; i < _selectedProjects.length; i++) {
-      final index = i + 1;
-      final project = _selectedProjects[i];
+    payload["CommissionReceived"] =
+        commissions.fold<num>(0, (sum, v) => sum + v);
+
+    /// PROJECTS (UP TO 3)
+    int index = 1;
+
+    for (final project in _selectedProjects) {
+      if (index > 3) break;
+
+      final commission =
+      _parseCommissionValue(_commissionControllers[project]?.text);
+
       payload["ProjectName$index"] = project;
+      payload["CommissionProject$index"] = commission;
 
-      final commission = _parseCommissionValue(_commissionControllers[project]?.text);
-      if (commission != null) {
-        final key = "CommissionProject$index";
-        payload[key] = commission;
-        if (index == 2) {
-          payload["commissionProject$index"] = commission;
-        }
-      }
+      index++;
     }
 
     return payload;
   }
+
 
   num? _parseCommissionValue(String? value) {
     final sanitized = value?.trim();
@@ -536,7 +540,7 @@ class _AddAssociateScreenState extends State<AddAssociateScreen> {
             backgroundColor: Colors.grey.shade300,
             backgroundImage: file != null ? FileImage(file) : null,
             child: file == null
-                ? const Icon(Icons.camera_alt, size: 40, color: Colors.white)
+                ? const Icon(Icons.camera_alt, size: 40, color: Colors.black54)
                 : null,
           ),
         ),

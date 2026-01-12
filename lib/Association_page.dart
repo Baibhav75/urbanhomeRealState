@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-
+import'/Model/app_notification.dart';
+import'/service/associate_notification_service.dart';
 import '/Add_associate/associate_profile_screen.dart';
 import '/signin_role/sign_role_associate.dart';
 import '/plot_screen/book_plot.dart';
@@ -22,10 +23,6 @@ import 'Add_associate/Associate_addNewVisit.dart';
 import 'Add_associate/associateSattingPasword.dart';
 import 'asscoiate_plot_scren/associateDrawerHistory.dart';
 
-
-// Fixed duplicate import
-// import '/screens/commission_received_screen.dart'; // REMOVED
-
 class AssociateDashboardPage extends StatefulWidget {
   final String userName;
   final String userRole;
@@ -33,7 +30,6 @@ class AssociateDashboardPage extends StatefulWidget {
   final String phone;
 
   const AssociateDashboardPage({
-
     super.key,
     required this.userName,
     required this.userRole,
@@ -46,7 +42,6 @@ class AssociateDashboardPage extends StatefulWidget {
 }
 
 class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
-  // User data - will be loaded from API
   late String _userName;
   late String _userRole;
   String? _profileImageUrl;
@@ -54,12 +49,10 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
   String? _userPhone;
   String? _associateId;
 
-  // Profile data from API
   AssociateProfile? _profile;
   bool _isLoadingProfile = true;
   String? _profileError;
 
-  // Services
   final AssociateProfileService _profileService = AssociateProfileService();
   final BookingService _bookingService = BookingService();
 
@@ -72,12 +65,9 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
     'totalVisits': {'count': 47, 'growth': -2.1},
   };
 
-  final List<Map<String, dynamic>> _notifications = [
-    {'type': 'Booking', 'description': 'Plot #A-102 booked', 'time': '2 hours ago', 'icon': Icons.book_online, 'color': Colors.green},
-    {'type': 'Visit', 'description': 'Site visit completed', 'time': '5 hours ago', 'icon': Icons.location_on, 'color': Colors.blue},
-    {'type': 'Commission', 'description': '₹5,000 received', 'time': '1 day ago', 'icon': Icons.attach_money, 'color': Colors.orange},
-    {'type': 'Lead', 'description': 'New lead assigned', 'time': '2 days ago', 'icon': Icons.person_add, 'color': Colors.purple},
-  ];
+  List<AppNotification> _notifications = [];
+  bool _loadingNotifications = true;
+
 
   final List<Map<String, dynamic>> _performanceStats = [
     {'label': 'Conversion Rate', 'value': '24%', 'progress': 0.75, 'color': Colors.green},
@@ -88,22 +78,18 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
   @override
   void initState() {
     super.initState();
-    // Initialize with widget data
     _userName = widget.userName;
     _userRole = widget.userRole;
     _profileImageUrl = widget.profileImageUrl;
     _userPhone = widget.phone;
 
-    // Fetch real profile data from API
     _loadProfileData();
-    // Fetch booking count
     _loadBookingCount();
+    _loadNotifications();
   }
 
-  /// Fetches profile data from API and updates UI + Session
   Future<void> _loadProfileData() async {
     if (_userPhone == null || _userPhone!.isEmpty) {
-      // Try to get phone from session
       final session = await AuthManager.getCurrentSession();
       _userPhone = session?.userMobile ?? session?.phone;
     }
@@ -117,11 +103,9 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
     }
 
     try {
-      // Fetch profile from API
       final profile = await _profileService.fetchProfile(_userPhone!);
 
       if (profile != null && mounted) {
-        // Debug: Print received profile image URL
         print('📸 Profile Image URL from API: ${profile.profileImageUrl}');
 
         setState(() {
@@ -131,27 +115,20 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
           _userPhone = profile.phone;
           _associateId = profile.associateId;
 
-          // Build profile image URL with better handling
           if (profile.profileImageUrl != null && profile.profileImageUrl!.isNotEmpty) {
             String imageUrl = profile.profileImageUrl!.trim();
 
-            // Check if URL already starts with http/https
             if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
               _profileImageUrl = imageUrl;
             } else {
-              // Remove leading slash if exists
               if (imageUrl.startsWith('/')) {
                 imageUrl = imageUrl.substring(1);
               }
 
-              // If URL already contains a folder path (like "Uploads/"), don't add "Images/"
-              // Otherwise add "Images/" prefix
               if (imageUrl.contains('/')) {
-                // Already has a path (e.g., "Uploads/file.png")
-                _profileImageUrl = 'https://realapp.cheenu.in/$imageUrl';
+                _profileImageUrl = 'https://neourbanhomes.in/$imageUrl';
               } else {
-                // Just a filename (e.g., "file.png")
-                _profileImageUrl = 'https://realapp.cheenu.in/Images/$imageUrl';
+                _profileImageUrl = 'https://neourbanhomes.in/Images/$imageUrl';
               }
             }
 
@@ -165,7 +142,6 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
           _profileError = null;
         });
 
-        // Update session with real profile data for auto-login
         await _updateSessionWithProfile(profile);
       } else {
         setState(() {
@@ -182,8 +158,35 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
       }
     }
   }
+  Future<void> _loadBookingCount() async {
+    try {
+      String? phone = _userPhone ?? widget.phone;
 
-  /// Updates Hive session with fetched profile data
+      if (phone == null || phone.isEmpty) {
+        final session = await AuthManager.getCurrentSession();
+        phone = session?.userMobile ?? session?.phone;
+      }
+
+      if (phone == null || phone.isEmpty) {
+        debugPrint('⚠ Phone number not available for booking count');
+        return;
+      }
+
+      final bookings = await _bookingService.fetchBookingsForPhone(phone);
+
+      if (!mounted) return;
+
+      setState(() {
+        _dashboardData['myBooking']['count'] = bookings.length;
+      });
+
+      debugPrint('✅ Booking count updated: ${bookings.length}');
+    } catch (e) {
+      debugPrint('❌ Error loading booking count: $e');
+    }
+  }
+
+
   Future<void> _updateSessionWithProfile(AssociateProfile profile) async {
     try {
       await AuthManager.updateSession(
@@ -206,17 +209,14 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
     if (result != null && result is Map<String, dynamic>) {
       setState(() {
         _userName = result['name'] ?? _userName;
-        // Only update profile image if a new value is provided
         if (result['profileImageUrl'] != null) {
           _profileImageUrl = result['profileImageUrl'];
         }
       });
-      // Reload profile data after changes
       _loadProfileData();
     }
   }
 
-  /// Refresh profile data manually
   Future<void> _refreshProfile() async {
     setState(() {
       _isLoadingProfile = true;
@@ -225,41 +225,16 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
     await _loadProfileData();
   }
 
-  /// Fetch booking count from API and update dashboard
-  Future<void> _loadBookingCount() async {
-    try {
-      // Get phone number
-      String? phone = _userPhone ?? widget.phone;
-      if (phone == null || phone.isEmpty) {
-        final session = await AuthManager.getCurrentSession();
-        phone = session?.userMobile ?? session?.phone;
-      }
+  Future<void> _loadNotifications() async {
+    final data = await AssociateNotificationService.getMyActivityNotifications();
 
-      if (phone == null || phone.isEmpty) {
-        print('⚠ Phone number not available for booking count');
-        return;
-      }
+    if (!mounted) return;
 
-      // Fetch bookings
-      final bookings = await _bookingService.fetchBookingsForPhone(phone);
-
-      // Update dashboard data with actual count
-      if (mounted) {
-        setState(() {
-          _dashboardData['myBooking']['count'] = bookings.length;
-        });
-        print('✅ Booking count updated: ${bookings.length}');
-      }
-    } catch (e) {
-      print('❌ Error loading booking count: $e');
-      // Keep default count (0) on error
-    }
+    setState(() {
+      _notifications = data;
+      _loadingNotifications = false;
+    });
   }
-
-
-
-
-
 
   List<DashboardItem> get items => [
     DashboardItem(
@@ -277,14 +252,13 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
       growth: (_dashboardData['bookPlot']['growth'] as num).toDouble(),
     ),
     DashboardItem(
-      title: "Total Income",
+      title: "Get Commission",
       icon: Icons.payments,
       color: Colors.green,
       count: _dashboardData['commissionReceived']['count'],
       growth: (_dashboardData['commissionReceived']['growth'] as num).toDouble(),
       isCurrency: true,
     ),
-
     DashboardItem(
       title: "Add client Visit",
       icon: Icons.person_add,
@@ -317,22 +291,23 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
     } else if (title == "Total income") {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const TotalBookingListScreen()),);
-
+        MaterialPageRoute(builder: (context) => const TotalBookingListScreen()),
+      );
     } else if (title == "Book New Plot") {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const BookPlotScreenNoNav()),);
+        MaterialPageRoute(builder: (context) => const BookPlotScreenNoNav()),
+      );
     } else if (title == "Our Visit list") {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => CommissionListScreen( )),);
-
+        MaterialPageRoute(builder: (context) => CommissionListScreen()),
+      );
     } else if (title == "Add client Visit") {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const Associate_addNewVisit()),);
-
+        MaterialPageRoute(builder: (context) => const Associate_addNewVisit()),
+      );
     } else if (title == "Settings") {
       Navigator.push(
         context,
@@ -340,9 +315,6 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
           builder: (context) => ChangePasswordScreen(phone: _userPhone ?? widget.phone),
         ),
       );
-
-
-
     } else if (title == "My profile") {
       _navigateToProfile();
     } else {
@@ -399,37 +371,35 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
     return Scaffold(
       backgroundColor: Colors.grey.shade50,
       appBar: AppBar(
-        title: const Text("Associate Dashboard", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+        title: const Text(
+          "Associate Dashboard",
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        ),
         centerTitle: true,
         backgroundColor: Colors.deepPurple,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
           IconButton(
-              icon: const Icon(Icons.refresh),
-              onPressed: () {
-                _refreshData();
-                _refreshProfile();
-                _loadBookingCount();
-              },
-              tooltip: 'Refresh Data'
-          ),
-          IconButton(
-            icon: const Icon(Icons.notifications),
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No new notifications'))),
-            tooltip: 'Notifications',
+            icon: const Icon(Icons.refresh),
+            onPressed: () {
+              _refreshData();
+              _refreshProfile();
+              _loadBookingCount();
+              _loadNotifications(); // ✅ ADD THIS LINE
+            },
+            tooltip: 'Refresh Data',
           ),
         ],
       ),
+
       drawer: _buildDrawer(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Error banner if profile failed to load
             if (_buildErrorBanner() != null) _buildErrorBanner()!,
-
             _buildWelcomeHeader(),
             const SizedBox(height: 20),
             const SizedBox(height: 20),
@@ -439,77 +409,71 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
           ],
         ),
       ),
-
     );
   }
 
-  // PROFILE PIC FROM API - Dynamic with Loading State
   Widget _buildWelcomeHeader() {
     return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.deepPurple.shade600, Colors.purple.shade400]),
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [BoxShadow(color: Colors.deepPurple.withOpacity(0.3), blurRadius: 10, offset: const Offset(0, 4))],
-        ),
-        child: Row(
-            children: [
-        // Profile Avatar with Loading State
-        Stack(
-        children: [
-        _buildProfileAvatar(radius: 30),
-        if (_profile != null && _profile!.status)
-    Positioned(
-      bottom: 0,
-      right: 0,
-      child: Container(
-        width: 14,
-        height: 14,
-        decoration: BoxDecoration(
-          color: Colors.green,
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 2),
-        ),
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.deepPurple.shade600, Colors.purple.shade400]),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [BoxShadow(color: Colors.deepPurple.withOpacity(0.3), blurRadius: 10, offset: const Offset(0, 4))],
       ),
-    ),
-    ],
-    ),
-    const SizedBox(width: 16),
-    Expanded(
-    child: Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-    const Text("Welcome back!", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w500)),
-    const SizedBox(height: 4),
-    Text(
-    _isLoadingProfile ? 'Loading...' : _userName,
-    style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 24, fontWeight: FontWeight.bold),
-    overflow: TextOverflow.ellipsis,
-    ),
-    const SizedBox(height: 4),
-    if (_associateId != null && _associateId!.isNotEmpty)
-    Text(
-    'ID: $_associateId',
-    style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 12),
-    )
-    else
-    Text(_userRole, style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 14)),
-    ],
-    ),
-    ),Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(20)),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-
+      child: Row(
+        children: [
+          Stack(
+            children: [
+              _buildProfileAvatar(radius: 30),
+              if (_profile != null && _profile!.status)
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      color: Colors.green,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                  ),
                 ),
-              ),
             ],
-        ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text("Welcome back!", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w500)),
+                const SizedBox(height: 4),
+                Text(
+                  _isLoadingProfile ? 'Loading...' : _userName,
+                  style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 24, fontWeight: FontWeight.bold),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _userPhone ?? widget.phone,
+                  style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 14),
+                ),
+                Text(_userRole, style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 14)),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(20)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+            ),
+          ),
+        ],
+      ),
     );
   }
-
 
   Widget _buildDashboardGrid() {
     return Column(
@@ -528,14 +492,14 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
               item: item,
               onTap: () {
                 if (item.title == "My Total Booking") {
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const MyBookingScreen ()));
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const MyBookingScreen()));
                 } else if (item.title == "Book New Plot") {
                   Navigator.push(context, MaterialPageRoute(builder: (context) => const BookPlotScreenNoNav()));
-                } else if (item.title == "Get commission") {
+                } else if (item.title == "Get Commission" || item.title == "Total income") {  // ← UPDATED LINE
                   Navigator.push(context, MaterialPageRoute(builder: (context) => const TotalBookingListScreen()));
                 } else if (item.title == "Add client Visit") {
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const  Associate_addNewVisit ()));
-                }  else if (item.title == "Our Total lists") {
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const Associate_addNewVisit()));
+                } else if (item.title == "Our Total lists") {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -556,29 +520,29 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
   }
 
   Widget _buildNotifications() {
+    if (_loadingNotifications) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_notifications.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: Text("No notifications yet"),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
           "Notifications",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.deepPurple,
-          ),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.deepPurple),
         ),
         const SizedBox(height: 12),
         Container(
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              )
-            ],
           ),
           child: Column(
             children: _notifications.map((item) {
@@ -586,22 +550,15 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
                 leading: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: (item['color'] as Color).withOpacity(0.1),
+                    color: item.color.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon(
-                    item['icon'] as IconData,
-                    color: item['color'] as Color,
-                    size: 20,
-                  ),
+                  child: Icon(item.icon, color: item.color, size: 20),
                 ),
-                title: Text(
-                  item['type'] as String,
-                  style: const TextStyle(fontWeight: FontWeight.w500),
-                ),
-                subtitle: Text(item['description'] as String),
+                title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w500)),
+                subtitle: Text(item.description),
                 trailing: Text(
-                  item['time'] as String,
+                  _timeAgo(item.timestamp),
                   style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
                 ),
               );
@@ -612,7 +569,7 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
     );
   }
 
-  // DRAWER WITH DYNAMIC PROFILE DATA
+
   Widget _buildDrawer() {
     return Drawer(
       child: Container(
@@ -627,7 +584,6 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
               decoration: BoxDecoration(color: Colors.deepPurple.shade800),
               child: Column(
                 children: [
-                  // Profile Avatar with Status Indicator
                   Stack(
                     children: [
                       _buildProfileAvatar(radius: 40),
@@ -648,19 +604,16 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
                     ],
                   ),
                   const SizedBox(height: 15),
-                  // User Name with Loading State
                   Text(
                     _isLoadingProfile ? 'Loading...' : _userName,
                     style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 5),
-                  // Phone Number
                   Text(
                     _userPhone ?? widget.phone,
                     style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 14),
                   ),
-                  // Email if available
                   if (_userEmail != null && _userEmail!.isNotEmpty) ...[
                     const SizedBox(height: 3),
                     Text(
@@ -670,7 +623,6 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
                     ),
                   ],
                   const SizedBox(height: 10),
-                  // Status Badge
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                     decoration: BoxDecoration(
@@ -684,7 +636,6 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
                       style: const TextStyle(color: Colors.white, fontSize: 12),
                     ),
                   ),
-                  // Associate ID if available
                   if (_associateId != null && _associateId!.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Text(
@@ -705,10 +656,6 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
                 children: [
                   _buildDrawerSection("MAIN", [
                     _buildDrawerItem("Dashboard", Icons.dashboard, Colors.deepPurple),
-
-
-
-
                   ]),
                   _buildDrawerSection("FINANCE", [
                     _buildDrawerItem("Total income", Icons.payments, Colors.teal),
@@ -732,7 +679,7 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
                 children: [
                   const Divider(color: Colors.white54),
                   const SizedBox(height: 8),
-                  Text("RealEstate Pro v1.0.0", style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 12)),
+                  Text("", style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 12)),
                 ],
               ),
             ),
@@ -768,7 +715,6 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
     );
   }
 
-  // REUSABLE: Build profile avatar with better image handling
   Widget _buildProfileAvatar({required double radius}) {
     return Container(
       width: radius * 2,
@@ -819,14 +765,11 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
     );
   }
 
-  // REUSABLE: Get profile image with fallback and error handling (kept for compatibility)
   ImageProvider _getProfileImageProvider() {
-    // Priority: 1. Fetched profile image, 2. Widget prop, 3. Default
     String? imageUrl = _profileImageUrl;
 
     if (imageUrl != null && imageUrl.isNotEmpty) {
       print('🖼 Loading image from: $imageUrl');
-
       return CachedNetworkImageProvider(
         imageUrl,
         errorListener: (error) {
@@ -836,11 +779,9 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
     }
 
     print('📷 Using default avatar - no image URL available');
-    // Fallback to default avatar
-    return const AssetImage('assets/logo3.png'); // Using your app logo as fallback
+    return const AssetImage('assets/logo3.png');
   }
 
-  /// Display error message if profile loading failed
   Widget? _buildErrorBanner() {
     if (_profileError != null && _profileError!.isNotEmpty) {
       return Container(
@@ -875,7 +816,6 @@ class _AssociateDashboardPageState extends State<AssociateDashboardPage> {
   }
 }
 
-// DashboardItem and DashboardCard (unchanged)
 class DashboardItem {
   final String title;
   final IconData icon;
@@ -964,4 +904,11 @@ class DashboardCard extends StatelessWidget {
     if (amount >= 1000) return '${(amount / 1000).toStringAsFixed(1)}K';
     return amount.toString();
   }
+}
+String _timeAgo(DateTime time) {
+  final diff = DateTime.now().difference(time);
+  if (diff.inMinutes < 1) return 'Just now';
+  if (diff.inMinutes < 60) return '${diff.inMinutes} min ago';
+  if (diff.inHours < 24) return '${diff.inHours} hrs ago';
+  return '${diff.inDays} days ago';
 }

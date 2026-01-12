@@ -25,7 +25,7 @@ class DayBookDetailScreen extends StatelessWidget {
       final isRelativePath = value.startsWith('/');
 
       if (isAbsoluteUrl || isRelativePath) {
-        screenshotUrl = isAbsoluteUrl ? value : "https://realapp.cheenu.in$value";
+        screenshotUrl = isAbsoluteUrl ? value : "https://neourbanhomes.in$value";
       } else {
         try {
           screenshotBytes = base64Decode(value);
@@ -131,8 +131,8 @@ class DayBookDetailScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [
-                      Color(0xff7F00FF),
-                      Color(0xffE100FF),
+                      Color(0xFFFFD700),
+                      Color(0xFFFFD700),
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -144,7 +144,7 @@ class DayBookDetailScreen extends StatelessWidget {
                     Text(
                       entry.employeeName ?? 'Unknown Employee',
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: Colors.black,
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                       ),
@@ -153,7 +153,7 @@ class DayBookDetailScreen extends StatelessWidget {
                     Text(
                       dateFormatted,
                       style: const TextStyle(
-                        color: Colors.white70,
+                        color: Colors.black,
                         fontSize: 16,
                       ),
                     ),
@@ -161,14 +161,14 @@ class DayBookDetailScreen extends StatelessWidget {
                     Text(
                       'Payment Given By: ${entry.paymentGivenBy ?? '-'}',
                       style: const TextStyle(
-                        color: Colors.white70,
+                        color: Colors.black,
                         fontSize: 14,
                       ),
                     ),
                     Text(
                       'Mode: ${entry.paymentMode ?? '-'}',
                       style: const TextStyle(
-                        color: Colors.white70,
+                        color: Colors.black,
                         fontSize: 14,
                       ),
                     ),

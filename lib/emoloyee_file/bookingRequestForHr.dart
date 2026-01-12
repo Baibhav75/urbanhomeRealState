@@ -97,12 +97,12 @@ class _PendingRequestsHrScreenState extends State<PendingRequestsHrScreen> {
   bool isLoading = false;
   final Set<int> _approvingIds = {};
 
-  final String pendingUrl = "https://realapp.cheenu.in/Api/PendingBooking/";
-  final String bookedUrl = "https://realapp.cheenu.in/Api/BookedPlot/";
-  final String selloutUrl = "https://realapp.cheenu.in/Api/SelloutPlot/";
-  final String acceptUrl = "https://realapp.cheenu.in/api/acceptbooking/add";
-  final String rejectUrl = "https://realapp.cheenu.in/api/rejectbookingrequest/reject";
-  final String bookingSummaryUrl = "https://realapp.cheenu.in/Api/GetBookingSummaryIndividual";
+  final String pendingUrl = "https://neourbanhomes.in/Api/PendingBooking/";
+  final String bookedUrl = "https://neourbanhomes.in/Api/BookedPlot/";
+  final String selloutUrl = "https://neourbanhomes.in/Api/SelloutPlot/";
+  final String acceptUrl = "https://neourbanhomes.in/api/acceptbooking/add";
+  final String rejectUrl = "https://neourbanhomes.in/api/rejectbookingrequest/reject";
+  final String bookingSummaryUrl = "https://neourbanhomes.in/Api/GetBookingSummaryIndividual";
 
   @override
   void initState() {
@@ -243,9 +243,9 @@ class _PendingRequestsHrScreenState extends State<PendingRequestsHrScreen> {
     if (trimmed.contains('base64')) return null;
 
     if (trimmed.startsWith('/')) {
-      return "https://realapp.cheenu.in$trimmed";
+      return "https://neourbanhomes.in$trimmed";
     }
-    return "https://realapp.cheenu.in/$trimmed";
+    return "https://neourbanhomes.in/$trimmed";
   }
 
   Uint8List? _decodeBase64Image(String raw) {

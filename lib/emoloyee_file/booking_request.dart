@@ -97,12 +97,12 @@ class _PendingRequestsScreenState extends State<PendingRequestsScreen> {
   bool isLoading = false;
   final Set<int> _approvingIds = {};
 
-  final String pendingUrl = "https://realapp.cheenu.in/Api/PendingBooking/";
-  final String bookedUrl = "https://realapp.cheenu.in/Api/BookedPlot/";
-  final String selloutUrl = "https://realapp.cheenu.in/Api/SelloutPlot/";
-  final String acceptUrl = "https://realapp.cheenu.in/api/acceptbooking/add";
-  final String rejectUrl = "https://realapp.cheenu.in/api/rejectbookingrequest/reject";
-  final String bookingSummaryUrl = "https://realapp.cheenu.in/Api/GetBookingSummaryIndividual";
+  final String pendingUrl = "https://neourbanhomes.in/Api/PendingBooking/";
+  final String bookedUrl = "https://neourbanhomes.in/Api/BookedPlot/";
+  final String selloutUrl = "https://neourbanhomes.in/Api/SelloutPlot/";
+  final String acceptUrl = "https://neourbanhomes.in/api/acceptbooking/add";
+  final String rejectUrl = "https://neourbanhomes.in/api/rejectbookingrequest/reject";
+  final String bookingSummaryUrl = "https://neourbanhomes.in/Api/GetBookingSummaryIndividual";
 
   @override
   void initState() {
@@ -532,10 +532,14 @@ class _PendingRequestsScreenState extends State<PendingRequestsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Plot Status", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-        centerTitle: true,
-        backgroundColor: const Color(0xFFFFD700),
-      ),
+        title: const Text(
+        "Plot Status",
+        style: TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
+    ),
+    centerTitle: true,
+    backgroundColor: const Color(0xFFFFD700),
+    iconTheme: const IconThemeData(color: Colors.black),
+    ),
       body: Column(
         children: [
           const SizedBox(height: 10),

@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 import '../Model/associate_profile_change_model.dart';
 
 class AssociateProfileChangeService {
-  static const String _baseUrl = 'https://realapp.cheenu.in/api/AssoChangeProfile';
+  static const String _baseUrl = 'https://neourbanhomes.in/api/AssoChangeProfile';
 
   // Upload image file and get filename from server
   Future<String?> uploadImage(File imageFile) async {

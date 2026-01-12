@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "130845962446",
+    "project_id": "newurbanhome-97534",
+    "storage_bucket": "newurbanhome-97534.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:130845962446:android:a1b6fb2587de043f7d209f",
+        "android_client_info": {
+          "package_name": "com.newurbanhome.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBHhCUQ3km-APUa1MDeg-BDNs9w6bPeUR0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -79,7 +79,7 @@ class _BookingDialogState extends State<BookingDialog> {
   }
 
   Future<void> _submitBookingAPI(Map<String, dynamic> plot) async {
-    final url = Uri.parse('https://realapp.cheenu.in/api/booking/add/');
+    final url = Uri.parse('https://neourbanhomes.in/api/booking/add/');
     final body = Map<String, dynamic>.from(plot);
 
     if (_uploadedPhoto != null) {

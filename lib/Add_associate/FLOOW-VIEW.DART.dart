@@ -141,7 +141,7 @@ class _WeekFlowupPageState extends State<WeekFlowupPage> {
       return;
     }
 
-    final url = Uri.parse("https://realapp.cheenu.in/api/followup/add");
+    final url = Uri.parse("https://neourbanhomes.in/api/followup/add");
     final payload = {
       "FollowUp_Id": item.followUpId,
       "Client_Name": item.clientName,
@@ -220,15 +220,21 @@ class _WeekFlowupPageState extends State<WeekFlowupPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Follow-up Summary"),
-        backgroundColor: Color(0xFFFFD700),
-        actions: [
-          IconButton(
-            onPressed: _fetchFollowUps,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
+        title: const Text(
+        "Follow-up Summary",
+        style: TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
+    ),
+    centerTitle: true,
+    backgroundColor: const Color(0xFFFFD700),
+    iconTheme: const IconThemeData(color: Colors.black),
+    actions: [
+    IconButton(
+    onPressed: _fetchFollowUps,
+    icon: const Icon(Icons.refresh),
+    color: Colors.black,
+    ),
+    ],
+    ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: _loading

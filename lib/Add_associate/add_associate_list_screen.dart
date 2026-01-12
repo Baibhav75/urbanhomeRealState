@@ -263,6 +263,7 @@ class _AssociateListScreenState extends State<AssociateListScreen> {
 
     addBadge(associate.projectName1, associate.commissionProject1);
     addBadge(associate.projectName2, associate.commissionProject2);
+    addBadge(associate.projectName3, associate.commissionProject3);
     return badges;
   }
 

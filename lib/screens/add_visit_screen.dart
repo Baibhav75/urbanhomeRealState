@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../model/totalBookingList_Model.dart';
 import '../service/total_booking_service.dart';
+import '../service/auth_manager.dart';
+import '/service/associate_notification_service.dart'; // ✅ Notifications
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:open_file/open_file.dart';
@@ -18,19 +20,63 @@ class TotalBookingListScreen extends StatefulWidget {
 class _TotalBookingListScreenState extends State<TotalBookingListScreen> {
   TotalBookingListModel? bookingData;
   bool loading = true;
+  String? phoneNumber; // To store dynamic phone
 
   @override
   void initState() {
     super.initState();
-    fetchBookings();
+    _loadPhoneAndFetchBookings();
+  }
+
+  /// Fetch phone from session and then load bookings
+  Future<void> _loadPhoneAndFetchBookings() async {
+    final session = await AuthManager.getCurrentSession();
+    phoneNumber = session?.userMobile ?? session?.phone;
+
+    if (phoneNumber == null || phoneNumber!.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Unable to fetch user phone number")),
+        );
+        setState(() {
+          loading = false;
+        });
+      }
+      return;
+    }
+
+    await fetchBookings();
   }
 
   Future<void> fetchBookings() async {
-    final data = await TotalBookingService.getBookingHistory("9336938782");
-    setState(() {
-      bookingData = data;
-      loading = false;
-    });
+    if (phoneNumber == null) return;
+
+    try {
+      final data = await TotalBookingService.getBookingHistory(phoneNumber!);
+      if (mounted) {
+        setState(() {
+          bookingData = data;
+          loading = false;
+        });
+
+        // ✅ Add notification safely when bookings are loaded
+        if (data?.history.isNotEmpty ?? false) {
+          await AssociateNotificationService.addCommissionNotification(
+            description:
+            "Viewed commission & booking list (${data!.history.length} records)",
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          loading = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Error loading bookings: $e")),
+        );
+      }
+    }
   }
 
   // ------------------------------------
@@ -51,12 +97,12 @@ class _TotalBookingListScreenState extends State<TotalBookingListScreen> {
           pw.Table.fromTextArray(
             headers: ["Field", "Value"],
             data: [
-              ["Project", b.projectName],
-              ["Plot No", b.plotNumber],
+              ["Project", b.projectName ?? "N/A"],
+              ["Plot No", b.plotNumber ?? "N/A"],
               ["Booking Date", b.bookingDate ?? "N/A"],
-              ["Area", b.bookingArea],
-              ["Purchase Price", b.purchasePrice],
-              ["Commission", "₹${b.commission}"],
+              ["Area", b.bookingArea ?? "N/A"],
+              ["Purchase Price", b.purchasePrice ?? "N/A"],
+              ["Commission", "₹${b.commission ?? 0}"],
             ],
           )
         ]),
@@ -70,6 +116,8 @@ class _TotalBookingListScreenState extends State<TotalBookingListScreen> {
   // PDF Export for All Bookings
   // ------------------------------------
   Future<void> generateAllPdf() async {
+    if (bookingData?.history.isEmpty ?? true) return;
+
     final pdf = pw.Document();
 
     pdf.addPage(
@@ -85,16 +133,16 @@ class _TotalBookingListScreenState extends State<TotalBookingListScreen> {
             headers: ["Project", "Plot", "Area", "Price", "Commission"],
             data: bookingData!.history.map((b) {
               return [
-                b.projectName,
-                b.plotNumber,
-                b.bookingArea,
-                b.purchasePrice,
-                "₹${b.commission}"
+                b.projectName ?? "N/A",
+                b.plotNumber ?? "N/A",
+                b.bookingArea ?? "N/A",
+                b.purchasePrice ?? "N/A",
+                "₹${b.commission ?? 0}"
               ];
             }).toList(),
             headerDecoration: const pw.BoxDecoration(color: PdfColors.deepPurple),
-            headerStyle:
-            pw.TextStyle(color: PdfColors.white, fontWeight: pw.FontWeight.bold),
+            headerStyle: pw.TextStyle(
+                color: PdfColors.white, fontWeight: pw.FontWeight.bold),
           )
         ],
       ),
@@ -108,12 +156,13 @@ class _TotalBookingListScreenState extends State<TotalBookingListScreen> {
     final dir = await getTemporaryDirectory();
     final file = File("${dir.path}/$name");
     await file.writeAsBytes(await pdf.save());
-    OpenFile.open(file.path);
 
-    Share.shareXFiles([XFile(file.path)], text: "Booking Details PDF");
+    // Open PDF
+    await OpenFile.open(file.path);
+
+    // Share PDF
+    await Share.shareXFiles([XFile(file.path)], text: "Booking Report PDF");
   }
-
-  // ------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -123,26 +172,29 @@ class _TotalBookingListScreenState extends State<TotalBookingListScreen> {
           "Get Commission",
           style: TextStyle(color: Colors.white),
         ),
-        centerTitle: true,   // ✅ Centered Title
+        centerTitle: true,
         backgroundColor: Colors.deepPurple,
         actions: [
           IconButton(
             icon: const Icon(Icons.picture_as_pdf, color: Colors.white),
-            onPressed: bookingData == null ? null : () => generateAllPdf(),
+            onPressed:
+            (bookingData?.history.isEmpty ?? true) ? null : generateAllPdf,
+            tooltip: "Export All to PDF",
           )
         ],
       ),
-
-
       body: loading
           ? const Center(child: CircularProgressIndicator())
-          : bookingData == null || bookingData!.history.isEmpty
+          : phoneNumber == null
+          ? const Center(child: Text("User not logged in properly"))
+          : (bookingData?.history.isEmpty ?? true)
           ? const Center(child: Text("No bookings found"))
           : ListView.builder(
         padding: const EdgeInsets.all(16),
-        itemCount: bookingData!.history.length,
+        itemCount: bookingData?.history.length ?? 0,
         itemBuilder: (context, index) {
-          return buildBookingCard(bookingData!.history[index]);
+          final b = bookingData!.history[index];
+          return buildBookingCard(b);
         },
       ),
     );
@@ -157,7 +209,7 @@ class _TotalBookingListScreenState extends State<TotalBookingListScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(10),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))
           ],
         ),
@@ -169,12 +221,12 @@ class _TotalBookingListScreenState extends State<TotalBookingListScreen> {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(b.projectName,
+                    Text(b.projectName ?? "Unknown Project",
                         style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.bold)),
-                    Text("Plot: ${b.plotNumber}",
+                    Text("Plot: ${b.plotNumber ?? "N/A"}",
                         style: const TextStyle(color: Colors.grey)),
-                    Text("Commission: ₹${b.commission}",
+                    Text("Commission: ₹${b.commission ?? 0}",
                         style: const TextStyle(
                             color: Colors.green,
                             fontSize: 15,

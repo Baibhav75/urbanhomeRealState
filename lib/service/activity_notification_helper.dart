@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 /// Helper service to trigger notifications to HR/Director when Employee/Associate performs activities
 /// This service calls the backend API which handles FCM notification sending
 class ActivityNotificationHelper {
-  static const String _baseUrl = 'https://realapp.cheenu.in/api';
+  static const String _baseUrl = 'https://neourbanhomes.in/api';
 
   /// Send notification to HR/Director when an activity is performed
   /// 

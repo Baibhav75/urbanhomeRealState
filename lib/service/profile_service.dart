@@ -12,7 +12,7 @@ class StaffProfileService {
   }) async {
     // ✔ CORRECT API ENDPOINT (BACKEND SE CONFIRMED)
     var url = Uri.parse(
-      "https://realapp.cheenu.in/Api/StaffChangeProfile/UpdateProfilePic",
+      "https://neourbanhomes.in/Api/StaffChangeProfile/UpdateProfilePic",
     );
 
     var request = http.MultipartRequest("POST", url);
@@ -45,7 +45,7 @@ class StaffProfileService {
   }
 
   // ===================== FETCH PROFILE API =====================
-  final String _baseUrl = "https://realapp.cheenu.in/Api/StaffProfile";
+  final String _baseUrl = "https://neourbanhomes.in/Api/StaffProfile";
 
   Future<StaffProfileResponse> fetchProfile({
     required String phone,

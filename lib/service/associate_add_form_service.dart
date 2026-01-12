@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import '../Model/associate_add_client_form_model.dart';
 
 class AssociateAddFormService {
-  static const String _baseUrl = 'https://realapp.cheenu.in/Api/AddClient/AddClients/';
+  static const String _baseUrl = 'https://neourbanhomes.in/Api/AddClient/AddClients/';
 
   Future<AddClientResponse> addClient(AddClientRequest request) async {
     try {

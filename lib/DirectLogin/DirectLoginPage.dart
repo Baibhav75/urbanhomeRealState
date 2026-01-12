@@ -1,3 +1,5 @@
+
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -8,6 +10,7 @@ import '/Add_associate/add_associate_screen.dart';
 import '/Add_associate/FLOOW-VIEW.DART.dart';
 import '/emoloyee_file/profile_screen.dart';
 import '/Add_associate/add_associate_list_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '/emoloyee_file/attendence_record.dart';
 import '/DirectLogin/add_day_book.dart';
 import '/DirectLogin/client_visit.dart';
@@ -33,6 +36,7 @@ import '/EmployeeDashboard/attendanceHistory.dart';
 import '/screens/banner_management_screen.dart';
 import'/changepassword.dart';
 import 'add_visitor_list_screendr.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
 class DirectloginPage extends StatefulWidget {
   final String? userName; // ✅ Added
@@ -49,8 +53,11 @@ class DirectloginPage extends StatefulWidget {
   @override
   _DirectloginPageState createState() => _DirectloginPageState();
 }
+
 class _DirectloginPageState extends State<DirectloginPage>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {  // ✅ Firebase Notifications → Recent Activities List
+  List<Map<String, String>> _recentActivities = [];
+
   late TabController _tabController;
   int _currentIndex = 0;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -83,14 +90,45 @@ class _DirectloginPageState extends State<DirectloginPage>
     _tabController = TabController(length: 3, vsync: this);
     _loadProfileData();
     _loadDashboardStats();
+    _initFirebaseRecentActivities();
+
   }
+  void _initFirebaseRecentActivities() async {
+    await FirebaseMessaging.instance.requestPermission();
+
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      final title = message.notification?.title ?? "New Notification";
+      final body = message.notification?.body ?? "You received a notification";
+      final time = DateFormat('hh:mm a').format(DateTime.now());
+
+      if (mounted) {
+        setState(() {
+          _recentActivities.insert(0, {
+            "title": title,
+            "body": body,
+            "time": time,
+          });
+          if (_recentActivities.length > 10) {
+            _recentActivities.removeRange(10, _recentActivities.length);}
+        });
+        _saveActivities(); // ← VERY IMPORTANT (Dashboard only)
+      }
+    });
+  }
+
 
   @override
   void dispose() {
     _tabController.dispose();
     super.dispose();
   }
-  
+  Future<void> _saveActivities() async {
+    final prefs = await SharedPreferences.getInstance();
+    prefs.setString('recent_activities', jsonEncode(_recentActivities));
+  }
+
+
+
   /// Fetches profile data from API and updates UI + Session
   Future<void> _loadProfileData() async {
     try {
@@ -357,7 +395,7 @@ class _DirectloginPageState extends State<DirectloginPage>
 
               _buildDrawerItem(
                 icon: Icons.today_rounded,
-                title: "Add visitor list",
+                title: "office visitor list",
                 onTap: () => _navigateTo(const VisitorListScreenddr()),
               ),
               _buildDrawerItem(
@@ -907,7 +945,7 @@ class _DirectloginPageState extends State<DirectloginPage>
               const SizedBox(width: 12),
               if (userRole == "Director") ...[
                 _buildActionButton(
-                  "Add staff list",
+                  "staff list",
                   Icons.calendar_today_rounded,
                   Colors.purple,
                   onTap: () {
@@ -1020,6 +1058,7 @@ class _DirectloginPageState extends State<DirectloginPage>
           ),
         ),
         const SizedBox(height: 16),
+
         Container(
           decoration: BoxDecoration(
             color: Colors.white,
@@ -1032,21 +1071,52 @@ class _DirectloginPageState extends State<DirectloginPage>
               ),
             ],
           ),
-          child: ListView.separated(
+
+          child: _recentActivities.isEmpty
+              ? const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(
+              child: Text(
+                "No recent notifications",
+                style: TextStyle(color: Colors.grey),
+              ),
+            ),
+          )
+              : ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: 5,
-            separatorBuilder: (context, index) => const Divider(height: 0),
-            itemBuilder: (context, index) => ListTile(
-              leading: const Icon(Icons.check_circle_outline, color: Color(0xFFFFD700)),
-              title: Text("Activity #${index + 1}"),
-              subtitle: Text("Details about activity #${index + 1}"),
-            ),
+            itemCount: _recentActivities.length,
+            separatorBuilder: (context, index) =>
+            const Divider(height: 0),
+
+            itemBuilder: (context, index) {
+              final data = _recentActivities[index];
+
+              return ListTile(
+                leading: const Icon(
+                  Icons.notifications_active,
+                  color: Color(0xFFFFD700),
+                ),
+                title: Text(
+                  data["title"] ?? "",
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(data["body"] ?? ""),
+                trailing: Text(
+                  data["time"] ?? "",
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Colors.grey,
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ],
     );
   }
+
   // ------------------ LOGOUT CONFIRMATION ------------------
   void _showLogoutConfirmation(BuildContext context) {
     showDialog(

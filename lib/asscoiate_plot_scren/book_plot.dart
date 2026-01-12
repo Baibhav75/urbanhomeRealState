@@ -3,6 +3,7 @@ import '/plot_screen/hh.dart';
 import '/plot_screen/new_screen.dart';
 import '/Association_page.dart';
 import '/asscoiate_plot_scren/book_plot.dart';
+import '/plot_screen/third_plot.dart'; // ✅ IMPORTANT IMPORT
 
 class BookPlotScreenNoNav extends StatefulWidget {
   const BookPlotScreenNoNav({Key? key}) : super(key: key);
@@ -12,7 +13,7 @@ class BookPlotScreenNoNav extends StatefulWidget {
 }
 
 class _BookPlotScreenNoNavState extends State<BookPlotScreenNoNav> {
-  // Mock data for demonstration - replace with your actual data
+  // Mock data
   String _userName = "Akhand singh";
   String _userPhone = "+1234567890";
   String? _userEmail = "john.doe@example.com";
@@ -47,66 +48,80 @@ class _BookPlotScreenNoNavState extends State<BookPlotScreenNoNav> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Defence Enclave Phase 2 Button
-            SizedBox(
-              width: 200,
-              height: 60,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const PlotLayoutScreen(),
-                    ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF871BBF),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+            // Defence Enclave Phase 2
+            _plotButton(
+              text: 'Defence Enclave Phase 2',
+              color: const Color(0xFF871BBF),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const PlotLayoutScreen(),
                   ),
-                ),
-                child: const Text(
-                  'Defence Enclave Phase 2',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+                );
+              },
             ),
+
             const SizedBox(height: 20),
-            // Green Regency Phase 2 Button
-            SizedBox(
-              width: 200,
-              height: 60,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const PlotScreen(),
-                    ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+
+            // Prime City Project
+            _plotButton(
+              text: 'Prime City Project',
+              color: Colors.green,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const PlotScreen(),
                   ),
-                ),
-                child: const Text(
-                  'Green Regency Phase 2',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+                );
+              },
+            ),
+
+            const SizedBox(height: 20),
+
+            // ✅ Green Valley Project → SAME SCREEN
+            _plotButton(
+              text: 'Green Valley Project',
+              color: Colors.orange,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const PlotScreent(), // ✅ CORRECT
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _plotButton({
+    required String text,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return SizedBox(
+      width: 220,
+      height: 60,
+      child: ElevatedButton(
+        onPressed: onTap,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: color,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );

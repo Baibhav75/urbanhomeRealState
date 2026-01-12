@@ -6,7 +6,7 @@ import '/Model/follow_up_summary_model.dart';
 
 class FollowUpService {
   static const String _summaryUrl =
-      'https://realapp.cheenu.in/Api/GetFollowUpSummaryList/list';
+      'https://neourbanhomes.in/Api/GetFollowUpSummaryList/list';
 
   /// Fetches the global follow-up summary list.
   /// Used by both Director and HR follow-up pages so they show the same data.

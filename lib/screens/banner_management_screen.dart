@@ -268,7 +268,7 @@ class _BannerManagementScreenState extends State<BannerManagementScreen> {
                         )
                       : _selectedBannerForUpdate != null
                           ? Image.network(
-                              'https://realapp.cheenu.in${imageNumber == 1 ? _selectedBannerForUpdate!.image1 : imageNumber == 2 ? _selectedBannerForUpdate!.image2 : _selectedBannerForUpdate!.image3}',
+                              'https://neourbanhomes.in${imageNumber == 1 ? _selectedBannerForUpdate!.image1 : imageNumber == 2 ? _selectedBannerForUpdate!.image2 : _selectedBannerForUpdate!.image3}',
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) => const Center(
                                 child: Icon(Icons.broken_image, size: 50),
@@ -359,7 +359,7 @@ class _BannerManagementScreenState extends State<BannerManagementScreen> {
   }
 
   Widget _buildPreviewImage(String title, String? path) {
-    final imageUrl = (path ?? '').isEmpty ? null : 'https://realapp.cheenu.in$path';
+    final imageUrl = (path ?? '').isEmpty ? null : 'https://neourbanhomes.in$path';
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
@@ -399,10 +399,17 @@ class _BannerManagementScreenState extends State<BannerManagementScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Banner Management'),
-        backgroundColor: Color(0xFFFFD700),
-        foregroundColor: Colors.white,
-      ),
+        title: const Text(
+        'Banner Management',
+        style: TextStyle(
+        color: Colors.black,           // ← Title ko black kiya
+        fontWeight: FontWeight.w600,   // optional: thoda bold for better visibility
+    ),
+    ),
+    centerTitle: true,                 // optional: title center mein (recommended)
+    backgroundColor: const Color(0xFFFFD700),
+    iconTheme: const IconThemeData(color: Colors.black), // ← Back arrow ko black kiya
+    ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -445,7 +452,7 @@ class _BannerManagementScreenState extends State<BannerManagementScreen> {
                                 width: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
                                 ),
                               )
                             : Text(

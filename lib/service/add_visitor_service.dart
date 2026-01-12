@@ -5,7 +5,7 @@ import '/service/activity_notification_helper.dart';
 import '/service/auth_manager.dart';
 
 class VisitorService {
-  final String _baseUrl = 'https://realapp.cheenu.in/api/officevisitor/add';
+  final String _baseUrl = 'https://neourbanhomes.in/api/officevisitor/add';
 
   Future<bool> addVisitor(Visitor visitor) async {
     final response = await http.post(

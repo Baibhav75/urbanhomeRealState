@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '/Model/add_staff.dart';
 
 class AddStaffService {
-  final String baseUrl = "https://realapp.cheenu.in/api/staff/add";
+  final String baseUrl = "https://neourbanhomes.in/api/staff/add";
 
   Future<AddStaffResponse> addStaff(AddStaffRequest request) async {
     final response = await http.post(

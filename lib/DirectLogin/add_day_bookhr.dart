@@ -39,6 +39,10 @@ class _AddDayBookScreenhrState extends State<AddDayBookScreenhr> {
   String? _selectedPurpose;
   String _selectedPaymentMode = 'Cash';
   final List<String> _paymentModes = ['Cash', 'UPI'];
+
+  String? _selectedIncomeType; // NEW FIELD
+  final List<String> _incomeTypes = ['Credit', 'Debit']; // NEW FIELD OPTIONS
+
   bool _loading = false;
 
   @override
@@ -89,8 +93,7 @@ class _AddDayBookScreenhrState extends State<AddDayBookScreenhr> {
             pickedTime.hour,
             pickedTime.minute,
           );
-          _dateTimeController.text =
-              DateFormat('yyyy-MM-ddTHH:mm:ss').format(_selectedDateTime);
+          _dateTimeController.text = DateFormat('yyyy-MM-ddTHH:mm:ss').format(_selectedDateTime);
         });
       }
     }
@@ -115,6 +118,7 @@ class _AddDayBookScreenhrState extends State<AddDayBookScreenhr> {
       "Purpose": _selectedPurpose,
       "PaymentGivenBy": _paymentGivenByController.text.trim(),
       "PaymentMode": _selectedPaymentMode,
+      "IncomeType": _selectedIncomeType, // NEW FIELD
       "Spend_By": _mobileController.text.trim(),
       "Remarks": _remarkController.text.trim(),
       "Screenshot": base64Image ?? "",
@@ -123,7 +127,7 @@ class _AddDayBookScreenhrState extends State<AddDayBookScreenhr> {
     try {
       final dio = Dio();
       final response = await dio.post(
-        "https://realapp.cheenu.in/api/AddDayBook/add",
+        "https://neourbanhomes.in/api/AddDayBook/add",
         data: body,
         options: Options(
           headers: {'Content-Type': 'application/json'},
@@ -189,8 +193,7 @@ class _AddDayBookScreenhrState extends State<AddDayBookScreenhr> {
             borderSide: BorderSide.none,
           ),
         ),
-        validator: validator ?? ((value) =>
-        value == null || value.isEmpty ? 'Required field' : null),
+        validator: validator ?? ((value) => value == null || value.isEmpty ? 'Required field' : null),
       ),
     );
   }
@@ -204,23 +207,28 @@ class _AddDayBookScreenhrState extends State<AddDayBookScreenhr> {
           'Add Day Book Entry',
           style: TextStyle(
             fontWeight: FontWeight.w700,
-            color: Colors.white,
+            color: Colors.black,
           ),
         ),
         centerTitle: true,
         elevation: 0,
         backgroundColor: Colors.transparent,
+        iconTheme: const IconThemeData(color: Colors.black),
         flexibleSpace: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFF3371F4), Color(0xFF3371F4)],
+              colors: [
+                Colors.blue,
+                Colors.lightBlueAccent,
+              ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
           ),
         ),
       ),
-      body: SingleChildScrollView(
+
+          body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Container(
@@ -261,7 +269,6 @@ class _AddDayBookScreenhrState extends State<AddDayBookScreenhr> {
                       if (value == null || value.isEmpty) {
                         return 'Please enter phone number';
                       }
-                      // Allow any phone number format (10 digits minimum)
                       final phoneRegex = RegExp(r'^[0-9]{10,}$');
                       if (!phoneRegex.hasMatch(value.replaceAll(RegExp(r'[\s\-\(\)]'), ''))) {
                         return 'Please enter a valid mobile number';
@@ -287,6 +294,7 @@ class _AddDayBookScreenhrState extends State<AddDayBookScreenhr> {
                     readOnly: true,
                     onTap: _pickDateTime,
                   ),
+                  // Payment Mode Dropdown
                   Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: DropdownButtonFormField<String>(
@@ -316,6 +324,38 @@ class _AddDayBookScreenhrState extends State<AddDayBookScreenhr> {
                       },
                     ),
                   ),
+                  // Income Type Dropdown (NEW)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: DropdownButtonFormField<String>(
+                      value: _selectedIncomeType,
+                      borderRadius: BorderRadius.circular(14),
+                      decoration: InputDecoration(
+                        labelText: 'Income Type',
+                        prefixIcon: const Icon(Icons.swap_horiz),
+                        filled: true,
+                        fillColor: Colors.grey.shade100,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                      items: _incomeTypes
+                          .map(
+                            (type) => DropdownMenuItem(
+                          value: type,
+                          child: Text(type),
+                        ),
+                      )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value == null) return;
+                        setState(() => _selectedIncomeType = value);
+                      },
+                      validator: (value) => value == null ? 'Please select income type' : null,
+                    ),
+                  ),
+                  // Purpose Dropdown
                   Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: DropdownButtonFormField<String>(
@@ -340,8 +380,7 @@ class _AddDayBookScreenhrState extends State<AddDayBookScreenhr> {
                       onChanged: (value) {
                         setState(() => _selectedPurpose = value);
                       },
-                      validator: (value) =>
-                      value == null ? 'Please select purpose' : null,
+                      validator: (value) => value == null ? 'Please select purpose' : null,
                     ),
                   ),
                   _inputField(
@@ -380,8 +419,8 @@ class _AddDayBookScreenhrState extends State<AddDayBookScreenhr> {
                             ? Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: const [
-                            Icon(Icons.upload,
-                                size: 40, color: Color(0xFF3371F4)),
+                            Icon(Icons.upload, size: 40, color: Color(
+                                0xFF21ACEC)),
                             SizedBox(height: 6),
                             Text("Tap to Upload")
                           ],
@@ -404,7 +443,7 @@ class _AddDayBookScreenhrState extends State<AddDayBookScreenhr> {
                       onPressed: _loading ? null : _submitForm,
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
-                        backgroundColor: const Color(0xFF3371F4),
+                        backgroundColor: const Color(0xFF21ACEC),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -419,7 +458,7 @@ class _AddDayBookScreenhrState extends State<AddDayBookScreenhr> {
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: Colors.black,
                         ),
                       ),
                     ),

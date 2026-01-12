@@ -25,7 +25,7 @@ class DayBookDetailScreenhr extends StatelessWidget {
       final isRelativePath = value.startsWith('/');
 
       if (isAbsoluteUrl || isRelativePath) {
-        screenshotUrl = isAbsoluteUrl ? value : "https://realapp.cheenu.in$value";
+        screenshotUrl = isAbsoluteUrl ? value : "https://neourbanhomes.in$value";
       } else {
         try {
           screenshotBytes = base64Decode(value);

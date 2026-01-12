@@ -36,7 +36,7 @@ class _AddStaffScreenhrState extends State<AddStaffScreenhr> {
     "Director",
   ];
 
-  final String apiUrl = "https://realapp.cheenu.in/api/staff/add";
+  final String apiUrl = "https://neourbanhomes.in/api/staff/add";
 
   @override
   void dispose() {

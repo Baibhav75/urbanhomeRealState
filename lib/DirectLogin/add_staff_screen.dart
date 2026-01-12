@@ -69,7 +69,7 @@ class _StaffListScreenState extends State<StaffListScreen> {
                   leading: CircleAvatar(
                     backgroundImage: staff.profilePic != null
                         ? NetworkImage(
-                        "https://realapp.cheenu.in/uploads/${staff.profilePic}")
+                        "https://neourbanhomes.in/uploads/${staff.profilePic}")
                         : const AssetImage('assets/download (1).jpeg')
                     as ImageProvider,
                   ),

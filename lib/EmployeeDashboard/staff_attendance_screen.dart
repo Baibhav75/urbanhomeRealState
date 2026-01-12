@@ -492,14 +492,14 @@ class _StaffAttendanceScreenState extends State<StaffAttendanceScreen>
                 Expanded(
                   child: _imageBox(
                       "Check-In",
-                      "https://realapp.cheenu.in${record.checkInImage}"),
+                      "https://neourbanhomes.in${record.checkInImage}"),
                 ),
               const SizedBox(width: 10),
               if (record.checkOutImage.isNotEmpty)
                 Expanded(
                   child: _imageBox(
                       "Check-Out",
-                      "https://realapp.cheenu.in${record.checkOutImage}"),
+                      "https://neourbanhomes.in${record.checkOutImage}"),
                 ),
             ],
           ),

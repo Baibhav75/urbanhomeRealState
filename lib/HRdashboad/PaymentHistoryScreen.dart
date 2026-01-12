@@ -29,7 +29,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
       errorMessage = null;
     });
 
-    const url = "https://realapp.cheenu.in/Api/GetBookingSummaryIndividual";
+    const url = "https://neourbanhomes.in/Api/GetBookingSummaryIndividual";
     try {
       final response = await http.get(Uri.parse(url));
       if (response.statusCode == 200) {
@@ -57,7 +57,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
 
   // ---------------------- ACCEPT PAYMENT ----------------------
   Future<void> acceptPayment(int id) async {
-    final url = "https://realapp.cheenu.in/api/accept/payment?paymentId=$id";
+    final url = "https://neourbanhomes.in/api/accept/payment?paymentId=$id";
     try {
       final response = await http.post(Uri.parse(url));
       if (response.statusCode == 200) {
@@ -73,7 +73,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
 
   // ---------------------- REJECT PAYMENT ----------------------
   Future<void> rejectPayment(int id) async {
-    final url = "https://realapp.cheenu.in/api/reject/payment?paymentId=$id";
+    final url = "https://neourbanhomes.in/api/reject/payment?paymentId=$id";
     try {
       final response = await http.post(Uri.parse(url));
       if (response.statusCode == 200) {
@@ -107,7 +107,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
     if (cleaned.startsWith('http')) {
       imageWidget = Image.network(cleaned, fit: BoxFit.contain);
     } else if (cleaned.startsWith('/')) {
-      imageWidget = Image.network('https://realapp.cheenu.in$cleaned', fit: BoxFit.contain);
+      imageWidget = Image.network('https://neourbanhomes.in$cleaned', fit: BoxFit.contain);
     } else {
       try {
         final base64Data = cleaned.contains(',') ? cleaned.split(',').last : cleaned;

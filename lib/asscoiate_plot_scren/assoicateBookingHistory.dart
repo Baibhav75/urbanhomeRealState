@@ -448,7 +448,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
     } else {
       // Remove leading slash if present
       final cleanPath = path.startsWith('/') ? path.substring(1) : path;
-      url = 'https://realapp.cheenu.in/$cleanPath';
+      url = 'https://neourbanhomes.in/$cleanPath';
     }
 
     showDialog(
@@ -551,7 +551,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
       } else {
         // Remove leading slash if present
         final cleanPath = path.startsWith('/') ? path.substring(1) : path;
-        url = 'https://realapp.cheenu.in/$cleanPath';
+        url = 'https://neourbanhomes.in/$cleanPath';
       }
 
       await Dio().download(url, savePath);

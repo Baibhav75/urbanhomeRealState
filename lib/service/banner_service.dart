@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '../Model/banner_model.dart';
 
 class BannerService {
-  final String baseUrl = "https://realapp.cheenu.in";
+  final String baseUrl = "https://neourbanhomes.in";
 
   // GET banner images
   Future<BannerResponse?> getBannerImages() async {

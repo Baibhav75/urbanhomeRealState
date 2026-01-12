@@ -20,8 +20,11 @@ class Associate {
   final String? panPic;
   final String? projectName1;
   final String? projectName2;
+  final String? projectName3;
+
   final num? commissionProject1;
   final num? commissionProject2;
+  final num? commissionProject3;
 
   Associate({
     required this.id,
@@ -45,8 +48,10 @@ class Associate {
     this.panPic,
     this.projectName1,
     this.projectName2,
+    this.projectName3,
     this.commissionProject1,
     this.commissionProject2,
+    this.commissionProject3,
   });
 
   factory Associate.fromJson(Map<String, dynamic> json) {
@@ -72,8 +77,10 @@ class Associate {
       panPic: json['PanPic'],
       projectName1: json['ProjectName1'],
       projectName2: json['ProjectName2'],
+      projectName3: json['ProjectName3'],
       commissionProject1: json['CommissionProject1'],
       commissionProject2: json['commissionProject2'],
+      commissionProject3: json['commissionProject3'],
     );
   }
 }

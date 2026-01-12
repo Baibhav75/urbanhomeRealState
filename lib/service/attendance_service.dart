@@ -6,7 +6,7 @@ import '/service/auth_manager.dart';
 
 /// Service for managing attendance check-in and check-out
 class AttendanceService {
-  static const String _baseUrl = 'https://realapp.cheenu.in/api/attendance/add';
+  static const String _baseUrl = 'https://neourbanhomes.in/api/attendance/add';
 
   /// Submit attendance data to the server
   /// 

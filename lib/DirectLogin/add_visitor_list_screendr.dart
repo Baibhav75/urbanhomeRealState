@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '/Model/add_visitor_list.dart';
 import '/service/add_visitor_service_list.dart';
-import 'package:intl/intl.dart'; // For formatting date
+import 'package:intl/intl.dart';
 
 class VisitorListScreenddr extends StatefulWidget {
   const VisitorListScreenddr({super.key});
@@ -12,12 +12,26 @@ class VisitorListScreenddr extends StatefulWidget {
 
 class _VisitorListScreenddrState extends State<VisitorListScreenddr> {
   final VisitorService _service = VisitorService();
+  final ScrollController _scrollController = ScrollController();
+
   late Future<List<Visitor>> _futureVisitors;
+
+  int _visibleCount = 10; // 👈 initial items
+  final int _loadMoreCount = 10;
 
   @override
   void initState() {
     super.initState();
-    _futureVisitors = _fetchAndSortVisitors(); // ✅ Fetch + sort
+    _futureVisitors = _fetchAndSortVisitors();
+
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 200) {
+        setState(() {
+          _visibleCount += _loadMoreCount;
+        });
+      }
+    });
   }
 
   /// Fetch visitors and sort so latest ones appear first
@@ -26,7 +40,7 @@ class _VisitorListScreenddrState extends State<VisitorListScreenddr> {
     visitors.sort((a, b) {
       if (a.date == null) return 1;
       if (b.date == null) return -1;
-      return b.date!.compareTo(a.date!); // ✅ latest first
+      return b.date!.compareTo(a.date!);
     });
     return visitors;
   }
@@ -44,7 +58,7 @@ class _VisitorListScreenddrState extends State<VisitorListScreenddr> {
           'Visitor List',
           style: TextStyle(color: Colors.black),
         ),
-        backgroundColor:  Color(0xFFFFD700),
+        backgroundColor: const Color(0xFFFFD700),
         centerTitle: true,
         elevation: 2,
       ),
@@ -59,29 +73,47 @@ class _VisitorListScreenddrState extends State<VisitorListScreenddr> {
             return const Center(child: Text('No visitors found'));
           } else {
             final visitors = snapshot.data!;
+            final itemCount =
+            _visibleCount < visitors.length ? _visibleCount : visitors.length;
+
             return RefreshIndicator(
               onRefresh: () async {
                 setState(() {
-                  _futureVisitors = _fetchAndSortVisitors(); // 🔄 reload latest list
+                  _visibleCount = 10;
+                  _futureVisitors = _fetchAndSortVisitors();
                 });
               },
               child: ListView.builder(
+                controller: _scrollController,
                 physics: const AlwaysScrollableScrollPhysics(),
-                itemCount: visitors.length,
+                itemCount: itemCount + 1,
                 itemBuilder: (context, index) {
+                  // Bottom loader
+                  if (index == itemCount) {
+                    if (itemCount == visitors.length) {
+                      return const SizedBox.shrink();
+                    }
+                    return const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+
                   final visitor = visitors[index];
+
                   return Card(
-                    margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    margin:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                     elevation: 3,
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundColor:  Color(0xFFFFD700),
+                        backgroundColor: const Color(0xFFFFD700),
                         foregroundColor: Colors.black,
                         child: Text(
-                          (visitor.name != null && visitor.name!.isNotEmpty)
+                          visitor.name != null && visitor.name!.isNotEmpty
                               ? visitor.name![0].toUpperCase()
                               : '?',
                         ),
@@ -110,5 +142,11 @@ class _VisitorListScreenddrState extends State<VisitorListScreenddr> {
         },
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 }

@@ -64,6 +64,7 @@ class _AddAssociateScreenState extends State<AddAssociateScreen> {
   final List<String> _projects = [
     "Defence Phase 2",
     "Green Residency Phase 2",
+    "Prime City"
   ];
   List<String> _selectedProjects = [];
 
@@ -399,30 +400,33 @@ class _AddAssociateScreenState extends State<AddAssociateScreen> {
       "Profile_Pic": _base64["ProfilePic"],
     };
 
-    final commissionValues = _selectedProjects
-        .map((project) => _parseCommissionValue(_commissionControllers[project]?.text))
+    /// TOTAL COMMISSION
+    final commissions = _selectedProjects
+        .map((p) => _parseCommissionValue(_commissionControllers[p]?.text))
         .whereType<num>()
         .toList();
-    final totalCommission = commissionValues.fold<num>(0, (sum, value) => sum + value);
-    payload["CommissionReceived"] = totalCommission;
 
-    for (var i = 0; i < _selectedProjects.length; i++) {
-      final index = i + 1;
-      final project = _selectedProjects[i];
+    payload["CommissionReceived"] =
+        commissions.fold<num>(0, (sum, v) => sum + v);
+
+    /// PROJECTS (UP TO 3)
+    int index = 1;
+
+    for (final project in _selectedProjects) {
+      if (index > 3) break;
+
+      final commission =
+      _parseCommissionValue(_commissionControllers[project]?.text);
+
       payload["ProjectName$index"] = project;
+      payload["CommissionProject$index"] = commission;
 
-      final commission = _parseCommissionValue(_commissionControllers[project]?.text);
-      if (commission != null) {
-        final key = "CommissionProject$index";
-        payload[key] = commission;
-        if (index == 2) {
-          payload["commissionProject$index"] = commission;
-        }
-      }
+      index++;
     }
 
     return payload;
   }
+
 
   num? _parseCommissionValue(String? value) {
     final sanitized = value?.trim();

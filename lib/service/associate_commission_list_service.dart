@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import '/Model/associate_commission_list_model.dart';
 
 class AssociateCommissionListService {
-  static const String _baseUrl = 'https://realapp.cheenu.in/Api/ClientList/ClientListByContact';
+  static const String _baseUrl = 'https://neourbanhomes.in/Api/ClientList/ClientListByContact';
 
   // Method to get all clients (without contact filter)
   Future<List<CommissionClient>> getAllClients() async {

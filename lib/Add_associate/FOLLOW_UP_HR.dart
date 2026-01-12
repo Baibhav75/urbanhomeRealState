@@ -141,7 +141,7 @@ class _WeekFlowupPageState extends State<WeekFlowupPage> {
       return;
     }
 
-    final url = Uri.parse("https://realapp.cheenu.in/api/followup/add");
+    final url = Uri.parse("https://neourbanhomes.in/api/followup/add");
     final payload = {
       "FollowUp_Id": item.followUpId,
       "Client_Name": item.clientName,

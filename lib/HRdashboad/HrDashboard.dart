@@ -5,6 +5,8 @@ import '../DirectLogin/add_staff_listhr.dart';
 import '../EmployeeDashboard/historyforHr.dart';
 import '../emoloyee_file/bookingRequestForHr.dart';
 import '../emoloyee_file/profile_screenforhr.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 import '/emoloyee_file/profile_screen.dart';
 import '/emoloyee_file/booking_request.dart';
 import '/HRdashboad/Add_employee.dart';
@@ -31,6 +33,7 @@ import '../Add_associate/add_associate_screenhr.dart';
 import '../Add_associate/add_associate_list_screenhr.dart';
 import'/screens/banner_management_screenhr.dart';
 import '../Add_associate/FOLLOW_UP_HR.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
 class HRDashboardPage extends StatefulWidget {
   final String userName;
@@ -49,6 +52,9 @@ class HRDashboardPage extends StatefulWidget {
 }
 
 class _HRDashboardPageState extends State<HRDashboardPage> with SingleTickerProviderStateMixin {
+  // Recent activities list (Firebase notifications)
+  List<Map<String, String>> _recentActivities = [];
+
   late TabController _tabController;
   int _currentIndex = 0;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -63,12 +69,40 @@ class _HRDashboardPageState extends State<HRDashboardPage> with SingleTickerProv
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     _loadUserPhone(); // This will also trigger _loadProfileImage()
+
+    _initFirebaseRecentActivities();
+  }
+  void _initFirebaseRecentActivities() async {
+    await FirebaseMessaging.instance.requestPermission();
+
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      final title = message.notification?.title ?? "New Notification";
+      final body = message.notification?.body ?? "You received a notification";
+      final time = DateFormat('hh:mm a').format(DateTime.now());
+
+      if (mounted) {
+        setState(() {
+          _recentActivities.insert(0, {
+            "title": title,
+            "body": body,
+            "time": time,
+          });
+          if (_recentActivities.length > 10) {
+            _recentActivities.removeRange(10, _recentActivities.length);}
+        });
+        _saveActivities(); // ← VERY IMPORTANT (Dashboard only)
+      }
+    });
   }
 
   @override
   void dispose() {
     _tabController.dispose();
     super.dispose();
+  }
+  Future<void> _saveActivities() async {
+    final prefs = await SharedPreferences.getInstance();
+    prefs.setString('recent_activities', jsonEncode(_recentActivities));
   }
 
   Future<void> _loadProfileImage() async {
@@ -699,28 +733,68 @@ class _HRDashboardPageState extends State<HRDashboardPage> with SingleTickerProv
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text("Recent Activities", style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.grey.shade800)),
-            TextButton(onPressed: () {}, child: Text("View All", style: TextStyle(color: Colors.blue.shade700, fontWeight: FontWeight.w500))),
-          ],
+        Text(
+          "Recent Activities",
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: Colors.grey.shade800,
+          ),
         ),
         const SizedBox(height: 16),
+
         Container(
-          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
-            boxShadow: [BoxShadow(color: Colors.grey.shade200, blurRadius: 8, offset: const Offset(0, 2))],
-          ),
-          child: Column(
-            children: [
-              _buildActivityItem("John Doe submitted leave request", "2 hours ago", Icons.beach_access_rounded, Colors.orange),
-              _buildActivityItem("New hire: Jane Smith - Marketing", "5 hours ago", Icons.person_add_alt_1_rounded, Colors.green),
-              _buildActivityItem("Payroll processed for March", "1 day ago", Icons.payment_rounded, Colors.blue),
-              _buildActivityItem("Performance review scheduled", "2 days ago", Icons.calendar_today_rounded, Colors.purple),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.shade200,
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
             ],
+          ),
+
+          child: _recentActivities.isEmpty
+              ? const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(
+              child: Text(
+                "No recent notifications",
+                style: TextStyle(color: Colors.grey),
+              ),
+            ),
+          )
+              : ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _recentActivities.length,
+            separatorBuilder: (context, index) =>
+            const Divider(height: 0),
+
+            itemBuilder: (context, index) {
+              final data = _recentActivities[index];
+
+              return ListTile(
+                leading: const Icon(
+                  Icons.notifications_active,
+                  color: Color(0xFFFFD700),
+                ),
+                title: Text(
+                  data["title"] ?? "",
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(data["body"] ?? ""),
+                trailing: Text(
+                  data["time"] ?? "",
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Colors.grey,
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ],

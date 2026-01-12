@@ -8,6 +8,7 @@ import '/DirectLogin/DirectLoginPage.dart';
 import '/HRdashboad/HrDashboard.dart';
 import '/Association_page.dart';
 
+
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);
 
@@ -131,7 +132,7 @@ class _SplashScreenState extends State<SplashScreen> {
             const SizedBox(height: 10),
             // Tagline
             const Text(
-              'Welcome to Our Application',
+              'Welcome to Our Application ',
               style: TextStyle(fontSize: 16, color: Colors.white70),
             ),
             const SizedBox(height: 30),

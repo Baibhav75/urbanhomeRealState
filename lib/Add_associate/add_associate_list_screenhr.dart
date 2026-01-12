@@ -44,13 +44,13 @@ class _AssociateListScreenState extends State<AssociateListScreen> {
         title: const Text(
           'Associates',
           style: TextStyle(
-            color: Colors.white,
+            color: Colors.black,
             fontWeight: FontWeight.w600,
           ),
         ),
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -263,6 +263,7 @@ class _AssociateListScreenState extends State<AssociateListScreen> {
 
     addBadge(associate.projectName1, associate.commissionProject1);
     addBadge(associate.projectName2, associate.commissionProject2);
+    addBadge(associate.projectName3, associate.commissionProject3);
     return badges;
   }
 
@@ -491,7 +492,7 @@ class _AssociateListScreenState extends State<AssociateListScreen> {
           Expanded(
             child: Text(
               value!,
-              style: const TextStyle(color: Colors.black),
+              style: const TextStyle(color: Colors.black87),
             ),
           ),
           if (trailing != null) trailing,

@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '/Model/add_visitor_list.dart';
 
 class VisitorService {
-  final String _baseUrl = 'https://realapp.cheenu.in/api/officevisitorlist/list';
+  final String _baseUrl = 'https://neourbanhomes.in/api/officevisitorlist/list';
 
   Future<List<Visitor>> fetchVisitors() async {
     final response = await http.get(Uri.parse(_baseUrl));

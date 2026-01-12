@@ -83,7 +83,7 @@ class _AttendanceScreentHrState extends State<AttendanceScreentHr> with SingleTi
   Future<void> _fetchPendingAttendance() async {
     try {
       final response = await http.get(
-        Uri.parse('https://realapp.cheenu.in/api/attendance/pending'),
+        Uri.parse('https://neourbanhomes.in/api/attendance/pending'),
       );
 
       if (response.statusCode == 200) {
@@ -147,7 +147,7 @@ class _AttendanceScreentHrState extends State<AttendanceScreentHr> with SingleTi
   Future<void> _fetchAbsentStaff() async {
     try {
       final response = await http.get(
-        Uri.parse('https://realapp.cheenu.in/Api/AbsentStaffAttendenceRecord'),
+        Uri.parse('https://neourbanhomes.in/Api/AbsentStaffAttendenceRecord'),
       );
 
       if (response.statusCode == 200) {
@@ -210,7 +210,7 @@ class _AttendanceScreentHrState extends State<AttendanceScreentHr> with SingleTi
       return trimmed;
     }
     final normalized = trimmed.startsWith('/') ? trimmed : '/$trimmed';
-    return 'https://realapp.cheenu.in$normalized';
+    return 'https://neourbanhomes.in$normalized';
   }
 
   void _showImagePreview(String url, String title) {
@@ -645,6 +645,31 @@ class _AttendanceScreentHrState extends State<AttendanceScreentHr> with SingleTi
     return grouped;
   }
 
+  // NEW: Calculate Present/Absent count
+  Map<String, dynamic> _calculateAttendanceSummary(
+      List<AttendanceRecord> allRecords,
+      String employeeName,
+      int totalDays,
+      ) {
+    final employeeRecords = allRecords
+        .where((r) => r.employeeName == employeeName)
+        .toList();
+
+    final Set<String> presentDates = employeeRecords
+        .map((r) => DateFormat('yyyy-MM-dd').format(r.createDate))
+        .toSet();
+
+    final int presentCount = presentDates.length;
+    final int absentCount = totalDays - presentCount;
+
+    return {
+      'present': presentCount,
+      'absent': absentCount > 0 ? absentCount : 0,
+      'total': totalDays,
+    };
+  }
+
+  // UPDATED: Now shows Present/Absent on Weeks & Months tabs
   Widget _buildAttendanceListTab() {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -670,6 +695,8 @@ class _AttendanceScreentHrState extends State<AttendanceScreentHr> with SingleTi
     final grouped = _groupAttendanceByEmployee(_allAttendance);
     final employeeNames = grouped.keys.toList()..sort();
 
+    final int totalDays = _currentTabIndex == 1 ? 7 : 30;
+
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: employeeNames.length,
@@ -677,6 +704,9 @@ class _AttendanceScreentHrState extends State<AttendanceScreentHr> with SingleTi
         final name = employeeNames[index];
         final records = grouped[name]!;
         final latestRecord = records.first;
+
+        final summary = _calculateAttendanceSummary(_allAttendance, name, totalDays);
+
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
           elevation: 2,
@@ -692,9 +722,50 @@ class _AttendanceScreentHrState extends State<AttendanceScreentHr> with SingleTi
               ),
             ),
             title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text(
-              '${latestRecord.employeeType} • ${DateFormat('dd MMM').format(latestRecord.createDate)}',
-              style: TextStyle(color: Colors.grey.shade600),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.green.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'Present: ${summary['present']}',
+                        style: const TextStyle(
+                          color: Colors.green,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.red.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'Absent: ${summary['absent']}',
+                        style: const TextStyle(
+                          color: Colors.red,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${latestRecord.employeeType} • ${DateFormat('dd MMM').format(latestRecord.createDate)}',
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                ),
+              ],
             ),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => _showAttendanceRecordsForEmployee(name, records),

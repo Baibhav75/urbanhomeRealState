@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '/Model/associatate_new_login_model.dart';
 
 class AssociateLoginService {
-  static const String _baseUrl = "https://realapp.cheenu.in/api/associate/login";
+  static const String _baseUrl = "https://neourbanhomes.in/api/associate/login";
 
   Future<AssociateLoginResponse> login({
     required String phone,

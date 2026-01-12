@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '/Model/add_history_screen.dart';
 
 class DayBookHistoryService {
-  static const String url = 'https://realapp.cheenu.in/Api/AddDayBookHistory';
+  static const String url = 'https://neourbanhomes.in/Api/AddDayBookHistory/GetDayBookHistory';
 
   static Future<List<DayBookHistory>> fetchHistory() async {
     try {
@@ -12,11 +12,11 @@ class DayBookHistoryService {
       if (response.statusCode == 200) {
         final Map<String, dynamic> jsonData = json.decode(response.body);
 
-        if (jsonData['data1'] == null) {
+        if (jsonData['data'] == null) {
           return [];
         }
 
-        final List<dynamic> dataList = jsonData['data1'];
+        final List<dynamic> dataList = jsonData['data'];
 
         return dataList
             .map((item) => DayBookHistory.fromJson(item))

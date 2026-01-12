@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '/Model/add_booking.dart';
 
 class BookingService {
-  static const String _baseUrl = "https://realapp.cheenu.in/api/booking/add";
+  static const String _baseUrl = "https://neourbanhomes.in/api/booking/add";
 
   static Future<Map<String, dynamic>> addBooking(Booking booking) async {
     try {

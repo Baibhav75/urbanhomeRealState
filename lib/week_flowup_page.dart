@@ -139,7 +139,7 @@ class _WeekFlowupPageState extends State<WeekFlowupPage> {
       return;
     }
 
-    final url = Uri.parse("https://realapp.cheenu.in/api/followup/add");
+    final url = Uri.parse("https://neourbanhomes.in/api/followup/add");
     final payload = {
       "FollowUp_Id": item["FollowUp_Id"],
       "Client_Name": item["Client_Name"] ?? "",
@@ -194,7 +194,7 @@ class _WeekFlowupPageState extends State<WeekFlowupPage> {
       _error = null;
     });
 
-    final url = "https://realapp.cheenu.in/Api/GetFollowUPIndividually?createdBy=$_userPhone";
+    final url = "https://neourbanhomes.in/Api/GetFollowUPIndividually?createdBy=$_userPhone";
     try {
       print('📤 Fetching follow-ups from: $url');
       final response = await http.get(Uri.parse(url));

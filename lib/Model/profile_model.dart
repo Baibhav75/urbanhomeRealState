@@ -70,11 +70,11 @@ class Staff {
   /// Returns full image URL with domain
   String get fullProfilePicUrl {
     if (profilePicUrl == null || profilePicUrl!.isEmpty) {
-      return "https://realapp.cheenu.in/Uploads/default.png";
+      return "https://neourbanhomes.in//Uploads/default.png";
     }
     if (profilePicUrl!.startsWith("http")) {
       return profilePicUrl!;
     }
-    return "https://realapp.cheenu.in${profilePicUrl!}";
+    return "https://neourbanhomes.in/${profilePicUrl!}";
   }
 }

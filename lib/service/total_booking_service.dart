@@ -4,7 +4,7 @@ import '../model/totalBookingList_Model.dart';
 
 class TotalBookingService {
   static const String baseUrl =
-      "https://realapp.cheenu.in/Api/GetBookingwiseCommissionHistory";
+      "https://neourbanhomes.in/Api/GetBookingwiseCommissionHistory";
 
   static Future<TotalBookingListModel?> getBookingHistory(String phone) async {
     try {

@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class BookingService {
-  final String baseUrl = "https://realapp.cheenu.in/api/acceptbooking/add";
+  final String baseUrl = "https://neourbanhomes.in/api/acceptbooking/add";
 
   Future<Map<String, dynamic>?> acceptBooking({
     required int id,

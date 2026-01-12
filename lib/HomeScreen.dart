@@ -125,9 +125,9 @@ class _HomeScreenState extends State<HomeScreen> {
             return trimmed;
           }
           if (trimmed.startsWith('/')) {
-            return 'https://realapp.cheenu.in$trimmed';
+            return 'https://neourbanhomes.in$trimmed';
           }
-          return 'https://realapp.cheenu.in/$trimmed';
+          return 'https://neourbanhomes.in/$trimmed';
         }
 
         // Sort banners so the newest (highest ID) appears first

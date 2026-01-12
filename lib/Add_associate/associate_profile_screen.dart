@@ -47,7 +47,7 @@ class _AssociateProfileScreenState extends State<AssociateProfileScreen> {
           if (!imageUrl.startsWith('/')) {
             imageUrl = '/$imageUrl';
           }
-          _profileImageUrl = "https://realapp.cheenu.in$imageUrl";
+          _profileImageUrl = "https://neourbanhomes.in$imageUrl";
           print('✅ AssociateProfileScreen - Final image URL: $_profileImageUrl');
         } else {
           print('⚠ AssociateProfileScreen - profileImageUrl is null or empty');
@@ -127,7 +127,7 @@ class _AssociateProfileScreenState extends State<AssociateProfileScreen> {
         if (updatedProfile != null && mounted) {
           setState(() {
             _selectedImage = null; // Clear selected image after refresh
-            _profileImageUrl = "https://realapp.cheenu.in${updatedProfile.profileImageUrl ?? ''}";
+            _profileImageUrl = "https://neourbanhomes.in${updatedProfile.profileImageUrl ?? ''}";
           });
         }
       } else {
@@ -146,7 +146,7 @@ class _AssociateProfileScreenState extends State<AssociateProfileScreen> {
       // Reload profile to get latest data before returning
       final profile = await _loadProfile();
       if (profile != null && mounted) {
-        final imageUrl = _profileImageUrl ?? "https://realapp.cheenu.in${profile.profileImageUrl ?? ''}";
+        final imageUrl = _profileImageUrl ?? "https://neourbanhomes.in${profile.profileImageUrl ?? ''}";
         Navigator.pop(context, {
           'name': profile.fullName,
           'profileImageUrl': imageUrl,

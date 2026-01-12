@@ -34,8 +34,6 @@ class PlotInfo {
   BookingStatus bookingStatus = BookingStatus.available;
   String plotType;
 
-
-  // मुख्य कंस्ट्रक्टर
   PlotInfo({
     required this.id,
     required this.area,
@@ -62,7 +60,6 @@ class PlotInfo {
     _updateAmounts();
   }
 
-  // CLONE FACTORY CONSTRUCTOR – यहाँ है!
   factory PlotInfo.clone(PlotInfo other) {
     return PlotInfo(
       id: other.id,
@@ -88,14 +85,13 @@ class PlotInfo {
     );
   }
 
-  // GETTER & SETTER
   double get receivingAmount => _receivingAmount;
   set receivingAmount(double value) {
     _receivingAmount = value;
     pendingAmount = totalAmount - value;
   }
 
-  double get paidAmount => receivingAmount; // backward compatibility
+  double get paidAmount => receivingAmount;
 
   void _updateAmounts() {
     final bookedInYds = _convertToYards(bookedArea, areaUnit);
@@ -127,8 +123,6 @@ class PlotInfo {
     _updateAmounts();
   }
 
-
-  // COLOR LOGIC
   Color get color {
     switch (bookingStatus) {
       case BookingStatus.available:
@@ -145,7 +139,6 @@ class PlotInfo {
     return Colors.green.shade300;
   }
 
-  // STATUS TEXT
   String get statusText {
     switch (bookingStatus) {
       case BookingStatus.available:
@@ -162,7 +155,6 @@ class PlotInfo {
     return "Available";
   }
 
-  // JSON SERIALIZATION
   Map<String, dynamic> toJson() {
     final totalAreaValue = _parseArea(area, areaUnit);
     final bookedAreaInYds = _convertToYards(bookedArea, areaUnit);
@@ -205,7 +197,6 @@ class PlotInfo {
     };
   }
 
-  // JSON DESERIALIZATION
   factory PlotInfo.fromJson(Map<String, dynamic> json) {
     final areaStr = json['Total_Area']?.toString() ?? '0';
     final unitStr = json['Area_Unit']?.toString() ?? 'Sq.Yds';
@@ -252,6 +243,7 @@ class PlotInfo {
     );
   }
 }
+
 extension StringExtension on String {
   String capitalize() {
     if (isEmpty) return this;
@@ -305,13 +297,14 @@ class _BookingDialogState extends State<BookingDialog> {
   double _selectedCommissionRate = 0;
   double _calculatedCommissionAmount = 0;
 
+  String? _userRole;
+
   @override
   void initState() {
     super.initState();
     _commissionController = TextEditingController(text: '0');
     _initializeControllers();
-    _loadUserData();
-    _fetchAssociates();
+    _loadUserDataAndAssociates();
   }
 
   void _initializeControllers() {
@@ -342,19 +335,23 @@ class _BookingDialogState extends State<BookingDialog> {
     _updateTotalAmount();
   }
 
+  Future<void> _loadUserDataAndAssociates() async {
+    await _loadUserData();
+    await _fetchAssociates();
+  }
+
   Future<void> _loadUserData() async {
     try {
       final session = await AuthManager.getCurrentSession();
       if (session != null) {
-        // Auto-populate dealer name and phone with current user's data
-        // Always populate with current user's info (user can still edit if needed)
+        _userRole = (session.userRole ?? '').toLowerCase();
+
         if (session.userName != null && session.userName!.isNotEmpty) {
           _bookedByController.text = session.userName!;
         }
         if (session.userMobile != null && session.userMobile!.isNotEmpty) {
           _dealerPhoneController.text = session.userMobile!;
         }
-        // Update UI if widget is still mounted
         if (mounted) {
           setState(() {});
         }
@@ -370,9 +367,38 @@ class _BookingDialogState extends State<BookingDialog> {
 
     try {
       final associates = await _associateService.fetchAssociates();
-      setState(() {
-        _associates = associates;
-      });
+
+      if (_userRole == 'associate') {
+        final session = await AuthManager.getCurrentSession();
+        if (session != null) {
+          final currentPhone = session.userMobile;
+          final currentName = session.userName;
+
+          final matching = associates.where((a) =>
+          a.phone == currentPhone ||
+              (currentName != null && a.fullName.toLowerCase() == currentName.toLowerCase())
+          ).toList();
+
+          setState(() {
+            _associates = matching;
+            if (matching.isNotEmpty) {
+              _selectedAssociate = matching.first;
+              _bookedByController.text = _selectedAssociate!.fullName;
+              _dealerPhoneController.text = _selectedAssociate!.phone;
+              _selectedCommissionRate = _determineCommissionRate(_selectedAssociate!, _projectController.text);
+              _commissionController.text = _selectedCommissionRate.toStringAsFixed(0); // Show rate
+            }
+          });
+        } else {
+          setState(() {
+            _associates = [];
+          });
+        }
+      } else {
+        setState(() {
+          _associates = associates;
+        });
+      }
     } catch (e) {
       print('Error fetching associates: $e');
     } finally {
@@ -382,7 +408,6 @@ class _BookingDialogState extends State<BookingDialog> {
     }
   }
 
-  // FIXED: Sync area string when unit changes
   void _updateRemainingArea() {
     final total = double.tryParse(_areaController.text) ?? 0;
     final booked = double.tryParse(_bookedAreaController.text) ?? 0;
@@ -392,7 +417,6 @@ class _BookingDialogState extends State<BookingDialog> {
 
     setState(() {
       _remainingAreaController.text = remaining.toStringAsFixed(0);
-      // CRITICAL FIX: Keep area string in sync with current unit
       _areaController.text = total.toStringAsFixed(0);
     });
   }
@@ -408,7 +432,7 @@ class _BookingDialogState extends State<BookingDialog> {
     final pendingText = (total - receiving).toStringAsFixed(0);
 
     double commissionAmount = _calculatedCommissionAmount;
-    if (updateCommission) {
+    if (updateCommission && _selectedAssociate != null) {
       final netRate = purchasePrice - _selectedCommissionRate;
       commissionAmount = netRate * bookedArea;
       if (commissionAmount < 0) commissionAmount = 0;
@@ -419,7 +443,7 @@ class _BookingDialogState extends State<BookingDialog> {
       _pendingController.text = pendingText;
       if (updateCommission) {
         _calculatedCommissionAmount = commissionAmount;
-        _commissionController.text = _selectedCommissionRate.toStringAsFixed(0);
+        _commissionController.text = _selectedCommissionRate.toStringAsFixed(0); // Always update rate field
       }
     });
   }
@@ -468,7 +492,7 @@ class _BookingDialogState extends State<BookingDialog> {
       _lastErrorMessage = null;
     });
 
-    final url = Uri.parse('https://realapp.cheenu.in/api/booking/add');
+    final url = Uri.parse('https://neourbanhomes.in/api/booking/add');
     final body = plot.toJson();
     print('DEBUG: URL = $url');
     print('DEBUG: Payload = ${jsonEncode(body)}');
@@ -509,15 +533,12 @@ class _BookingDialogState extends State<BookingDialog> {
               ? jsonDecode(response.body)
               : <String, dynamic>{};
 
-          // Backend currently returns: {"message":"Booking added successfully"}
-          // without a "status" field. Treat any 200/201 as success and just
-          // show whatever message is present.
           final successMessage = (respJson['message'] ??
-                  respJson['Message'] ??
-                  'Booking saved!')
+              respJson['Message'] ??
+              'Booking saved!')
               .toString();
           final remainingArea =
-              respJson['remaining_area'] != null ? respJson['remaining_area'] : null;
+          respJson['remaining_area'] != null ? respJson['remaining_area'] : null;
 
           if (!mounted) return response;
           ScaffoldMessenger.of(context).showSnackBar(
@@ -540,10 +561,9 @@ class _BookingDialogState extends State<BookingDialog> {
           final respJson = response.body.isNotEmpty
               ? jsonDecode(response.body)
               : <String, dynamic>{};
-          // Some APIs return {"Message": "..."} with capital M
           final error = (respJson['message'] ??
-                  respJson['Message'] ??
-                  'Server error: ${response.statusCode}')
+              respJson['Message'] ??
+              'Server error: ${response.statusCode}')
               .toString();
           if (!mounted) return Future.error(error);
           setState(() => _lastErrorMessage = error);
@@ -612,6 +632,8 @@ class _BookingDialogState extends State<BookingDialog> {
   }
 
   Widget _buildAssociateDropdown() {
+    final bool isAssociate = _userRole == 'associate';
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: DropdownButtonFormField<Associate>(
@@ -623,12 +645,17 @@ class _BookingDialogState extends State<BookingDialog> {
         ),
         items: _associates
             .map((associate) => DropdownMenuItem(
-                  value: associate,
-                  child: Text(associate.fullName),
-                ))
+          value: associate,
+          child: Text(associate.fullName),
+        ))
             .toList(),
-        onChanged: _isLoadingAssociates ? null : _selectAssociate,
-        hint: Text(_isLoadingAssociates ? 'Loading associates...' : 'Select Associate'),
+        onChanged: _isLoadingAssociates || isAssociate ? null : _selectAssociate,
+        hint: Text(_isLoadingAssociates
+            ? 'Loading associates...'
+            : isAssociate
+            ? 'Your Associate (Fixed)'
+            : 'Select Associate'),
+        disabledHint: _selectedAssociate != null ? Text(_selectedAssociate!.fullName) : null,
       ),
     );
   }
@@ -640,8 +667,10 @@ class _BookingDialogState extends State<BookingDialog> {
         _bookedByController.text = associate.fullName;
         _dealerPhoneController.text = associate.phone;
         _selectedCommissionRate = _determineCommissionRate(associate, _projectController.text);
+        _commissionController.text = _selectedCommissionRate.toStringAsFixed(0); // Show rate
       } else {
         _selectedCommissionRate = 0;
+        _commissionController.text = '0';
       }
     });
     _updateTotalAmount();
@@ -651,7 +680,10 @@ class _BookingDialogState extends State<BookingDialog> {
     if (_selectedAssociate == null) return;
     final rate = _determineCommissionRate(_selectedAssociate!, _projectController.text);
     if (rate != _selectedCommissionRate) {
-      setState(() => _selectedCommissionRate = rate);
+      setState(() {
+        _selectedCommissionRate = rate;
+        _commissionController.text = rate.toStringAsFixed(0); // Update rate field
+      });
       _updateTotalAmount();
     }
   }
@@ -668,8 +700,10 @@ class _BookingDialogState extends State<BookingDialog> {
       return (associate.commissionProject2 ?? 0).toDouble();
     }
 
+    // Fallback: use any positive commission even if project doesn't match
     if ((associate.commissionProject1 ?? 0) > 0) return (associate.commissionProject1 ?? 0).toDouble();
     if ((associate.commissionProject2 ?? 0) > 0) return (associate.commissionProject2 ?? 0).toDouble();
+
     return 0;
   }
 
@@ -762,7 +796,6 @@ class _BookingDialogState extends State<BookingDialog> {
                         readOnly: true,
                       ),
 
-                      // Plot Area (Fixed – not editable)
                       Row(
                         children: [
                           Expanded(
@@ -787,7 +820,7 @@ class _BookingDialogState extends State<BookingDialog> {
                               if (v != null) {
                                 setState(() {
                                   _areaUnit = v;
-                                  _updateRemainingArea(); // Now syncs area string
+                                  _updateRemainingArea();
                                   _updateTotalAmount();
                                 });
                               }
@@ -796,7 +829,6 @@ class _BookingDialogState extends State<BookingDialog> {
                         ],
                       ),
 
-                      // Booked Area
                       Row(
                         children: [
                           Expanded(
@@ -823,7 +855,6 @@ class _BookingDialogState extends State<BookingDialog> {
                         ],
                       ),
 
-                      // Remaining Area (Auto)
                       Row(
                         children: [
                           Expanded(
@@ -839,7 +870,6 @@ class _BookingDialogState extends State<BookingDialog> {
                         ],
                       ),
 
-                      // Purchase Price
                       _buildTextField(
                         controller: _purchasePriceController,
                         label: 'Purchase Price ',
@@ -849,7 +879,6 @@ class _BookingDialogState extends State<BookingDialog> {
                         validator: (v) => (double.tryParse(v!) ?? 0) <= 0 ? 'Required' : null,
                       ),
 
-                      // Total Amount (Auto)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: Text(
@@ -865,7 +894,6 @@ class _BookingDialogState extends State<BookingDialog> {
                         ),
                       ),
 
-                      // Receiving Amount
                       _buildTextField(
                         controller: _receivingController,
                         label: 'Receiving Amount (₹)',
@@ -884,7 +912,6 @@ class _BookingDialogState extends State<BookingDialog> {
                         },
                       ),
 
-                      // Pending Amount (Auto)
                       _buildTextField(
                         controller: _pendingController,
                         label: 'Pending Amount (₹)',
@@ -892,7 +919,6 @@ class _BookingDialogState extends State<BookingDialog> {
                         readOnly: true,
                       ),
 
-                      // Paid Through Dropdown
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: DropdownButtonFormField<String>(
@@ -910,8 +936,6 @@ class _BookingDialogState extends State<BookingDialog> {
                         ),
                       ),
 
-                      // Booking Date + Calendar
-                      // 📅 Booking Date (TextField + Pick Button in same row)
                       Row(
                         children: [
                           Expanded(
@@ -935,7 +959,6 @@ class _BookingDialogState extends State<BookingDialog> {
                         ],
                       ),
 
-                      // Status
                       Row(
                         children: [
                           const Text('Status:'),
@@ -1143,7 +1166,7 @@ class _PlotLayoutScreenState extends State<PlotLayoutScreen> {
 
   Future<void> _fetchPending() async {
     try {
-      final response = await http.get(Uri.parse('https://realapp.cheenu.in/Api/PendingBooking?Project_Name=$projectName'));
+      final response = await http.get(Uri.parse('https://neourbanhomes.in/Api/PendingBooking?Project_Name=$projectName'));
       if (response.statusCode == 200) {
         final jsonData = jsonDecode(response.body);
         final List<dynamic> data = jsonData['data1'] ?? [];
@@ -1167,7 +1190,7 @@ class _PlotLayoutScreenState extends State<PlotLayoutScreen> {
 
   Future<void> _fetchBooked() async {
     try {
-      final response = await http.get(Uri.parse('https://realapp.cheenu.in/Api/BookedPlot?Project_Name=$projectName'));
+      final response = await http.get(Uri.parse('https://neourbanhomes.in/Api/BookedPlot?Project_Name=$projectName'));
       if (response.statusCode == 200) {
         final jsonData = jsonDecode(response.body);
         final List<dynamic> data = jsonData['data1'] ?? [];
@@ -1191,7 +1214,7 @@ class _PlotLayoutScreenState extends State<PlotLayoutScreen> {
 
   Future<void> _fetchSellout() async {
     try {
-      final response = await http.get(Uri.parse('https://realapp.cheenu.in/Api/SelloutPlot?Project_Name=$projectName'));
+      final response = await http.get(Uri.parse('https://neourbanhomes.in/Api/SelloutPlot?Project_Name=$projectName'));
       if (response.statusCode == 200) {
         final jsonData = jsonDecode(response.body);
         final List<dynamic> data = jsonData['data1'] ?? [];
@@ -1224,7 +1247,6 @@ class _PlotLayoutScreenState extends State<PlotLayoutScreen> {
 
     final plot = plots[plotId]!;
 
-    // Don't open dialog if plot is already booked or sold out
     if (plot.bookingStatus == BookingStatus.booked || plot.bookingStatus == BookingStatus.sellout) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -1291,8 +1313,7 @@ class _PlotLayoutScreenState extends State<PlotLayoutScreen> {
     final String rightLabel = measurements['right'] ?? (id >= 47 && id <= 67 ? "22'-6\"" : "40'-0\"");
     final String? leftLabel = measurements['left'] ?? (id >= 2 && id <= 20 ? "22'-6\"" : null);
     final String? topLabel = measurements['top'];
-    final isBookedOrSoldOut = plot.bookingStatus == BookingStatus.booked ||
-        plot.bookingStatus == BookingStatus.sellout;
+    final isBookedOrSoldOut = plot.bookingStatus == BookingStatus.booked || plot.bookingStatus == BookingStatus.sellout;
 
     return GestureDetector(
       onTap: isBookedOrSoldOut ? null : () => _showBookingDialog(plotId),
@@ -1311,9 +1332,7 @@ class _PlotLayoutScreenState extends State<PlotLayoutScreen> {
                   Container(
                     width: width * plot.bookedPercentage,
                     height: height,
-                    color: plot.bookingStatus == BookingStatus.booked
-                        ? Colors.blue.shade400
-                        : Colors.orange.shade400,
+                    color: plot.bookingStatus == BookingStatus.booked ? Colors.blue.shade400 : Colors.orange.shade400,
                   ),
                   Container(
                     width: width * (1 - plot.bookedPercentage),
@@ -1617,7 +1636,6 @@ class _PlotLayoutScreenState extends State<PlotLayoutScreen> {
                               _buildLegendItem('100Sq.Yrd', const Color(0xFFD5E8E8)),
                               _buildLegendItem('85Sq.Yrd', Colors.white),
                               _buildLegendItem('Partially Booked', Colors.orange.shade300),
-
                               const SizedBox(height: 8),
                               const Text(
                                 'AREA DETAILS:-',
